@@ -18,14 +18,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
       # Media in public/media is pre-encoded and committed (see scripts/media.mjs),
       # so CI only builds the site — no ffmpeg needed here.
-      - run: npm ci
+      # `npm ci` rejects a lockfile written on Windows (npm drops Linux-only optional
+      # wasm deps of the Astro compiler), so resolve on the runner instead.
+      - run: npm install --no-audit --no-fund
       - run: npm run check
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
