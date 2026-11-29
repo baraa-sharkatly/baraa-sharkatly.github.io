@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config';
 
-// Deployed as a GitHub Pages project site: https://mahmoudalbndkji.github.io/baraa-sharkatly/
+// Deployed as the GitHub Pages user site: https://baraa-sharkatly.github.io/
 export default defineConfig({
-  site: 'https://mahmoudalbndkji.github.io',
-  base: '/baraa-sharkatly',
+  site: 'https://baraa-sharkatly.github.io',
+  base: '/',
   trailingSlash: 'always',
   build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },

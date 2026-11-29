@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mahmoudalbndkji.github.io/baraa-sharkatly/sitemap.xml
+Sitemap: https://baraa-sharkatly.github.io/sitemap.xml

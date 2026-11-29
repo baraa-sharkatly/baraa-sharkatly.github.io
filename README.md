@@ -1,7 +1,7 @@
 # Baraa Sharkatly — Portfolio
 
 Portfolio of **Baraa Sharkatly** (براء شرقطلي), motion designer & AI video creator.
-Live: https://mahmoudalbndkji.github.io/baraa-sharkatly/ · Arabic: `/ar/`
+Live: https://baraa-sharkatly.github.io/ · Arabic: `/ar/`
 
 ## Concept — "Vertical Cinema"
 
