@@ -1,6 +1,6 @@
 ---
 import { ui, contact } from '../i18n/ui';
-import { totalRuntime, timecode, type Lang } from '../lib/works';
+import { campaigns, totalRuntime, timecode, type Lang } from '../lib/works';
 
 interface Props {
   lang: Lang;
@@ -38,16 +38,40 @@ const year = new Date().getFullYear();
   </div>
 
   <footer class="credits">
-    <dl class="credits__list">
-      {
-        t.contact.credits.map(([k, v]) => (
-          <div>
-            <dt class="mono">{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))
-      }
-    </dl>
+    <p class="credits__line">
+      <span class="credits__roles">{t.contact.credit}</span>
+      <span class="credits__name">{t.name}</span>
+    </p>
+
+    {/* End-credits crawl of the brands on the reel. Each name opens that brand's films. The
+        second copy only exists to make the loop seamless, so it is hidden from assistive tech. */}
+    <div class="crawl" aria-labelledby="crawl-title">
+      <h3 id="crawl-title" class="crawl__title mono">{t.contact.onReel} · {campaigns.length}</h3>
+      <div class="crawl__viewport">
+        <div class="crawl__track">
+          {[0, 1].map((copy) => (
+            <ul class="crawl__list" aria-hidden={copy === 1 ? 'true' : undefined}>
+              {campaigns.map((c) => (
+                <li>
+                  <button
+                    type="button"
+                    class="crawl__brand"
+                    data-film={c.videos[0].id}
+                    data-cursor-label={t.contact.openBrand}
+                    tabindex={copy === 1 ? -1 : undefined}
+                  >
+                    <span class="crawl__name">{c.client[lang]}</span>
+                    <span class="crawl__meta mono">
+                      {String(c.videos.length).padStart(2, '0')}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </div>
     <div class="credits__end">
       <span class="mono">© {year} · {t.contact.end} · <span dir="ltr">{timecode(totalRuntime)}</span></span>
       <a class="mono credits__top" href="#top">{t.contact.top} ↑</a>
@@ -177,25 +201,145 @@ const year = new Date().getFullYear();
     border-block-start: 1px solid var(--line);
   }
 
-  .credits__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    gap: 1.25rem var(--gutter);
+  .credits__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
   }
 
-  .credits__list dt {
+  .credits__roles {
     color: var(--mute);
+    font-size: var(--step-0);
+    font-stretch: 125%;
+    font-weight: 500;
+    text-transform: lowercase;
   }
 
-  :root[dir='rtl'] .credits__list dt,
-  :root[dir='rtl'] .credits__end .mono {
-    font-family: var(--font-text);
-    letter-spacing: 0;
-  }
-
-  .credits__list dd {
+  .credits__name {
+    font-size: var(--step-1);
     font-weight: 700;
     font-stretch: 85%;
+  }
+
+  :root[dir='rtl'] .credits__roles,
+  :root[dir='rtl'] .credits__end .mono,
+  :root[dir='rtl'] .crawl__title {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ── Brand crawl ── */
+  .crawl {
+    margin-block-start: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .crawl__title {
+    color: var(--rec);
+    margin-block-end: 1rem;
+  }
+
+  .crawl__viewport {
+    overflow: hidden;
+    overflow: clip;
+    margin-inline: calc(var(--gutter) * -1);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    border-block: 1px solid var(--line);
+  }
+
+  .crawl__track {
+    display: flex;
+    inline-size: max-content;
+    animation: crawl 38s linear infinite;
+  }
+
+  :root[dir='rtl'] .crawl__track {
+    animation-name: crawl-rtl;
+  }
+
+  .crawl__viewport:hover .crawl__track,
+  .crawl__viewport:focus-within .crawl__track {
+    animation-play-state: paused;
+  }
+
+  .crawl__list {
+    display: flex;
+    flex: none;
+  }
+
+  .crawl__brand {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1.1rem clamp(1.25rem, 3vw, 2.5rem);
+    border-inline-end: 1px solid var(--line);
+    white-space: nowrap;
+    color: var(--bone-2);
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .crawl__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 1rem + 3.4vw, 4.4rem);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  :root[dir='rtl'] .crawl__name {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .crawl__meta {
+    color: var(--mute);
+    font-size: 0.65rem;
+    transition: color 0.3s;
+  }
+
+  .crawl__brand:hover,
+  .crawl__brand:focus-visible {
+    color: var(--bone);
+  }
+
+  .crawl__brand:hover .crawl__meta,
+  .crawl__brand:focus-visible .crawl__meta {
+    color: var(--rec);
+  }
+
+  @keyframes crawl {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes crawl-rtl {
+    to {
+      transform: translateX(50%);
+    }
+  }
+
+  /* Reduced motion: no crawl — the brands simply wrap as a static list (the copy is dropped). */
+  @media (prefers-reduced-motion: reduce) {
+    .crawl__viewport {
+      mask-image: none;
+      margin-inline: 0;
+    }
+    .crawl__track {
+      animation: none;
+      inline-size: auto;
+    }
+    .crawl__list {
+      flex-wrap: wrap;
+    }
+    .crawl__list[aria-hidden='true'] {
+      display: none;
+    }
   }
 
   .credits__end {
