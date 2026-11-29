@@ -92,15 +92,23 @@ export function initHero() {
   new IntersectionObserver(
     ([entry]) => {
       inView = entry.isIntersecting;
-      if (inView && !userPaused && !document.hidden) play();
+      if (inView && !userPaused && !document.hidden && !viewerOpen) play();
       else if (!inView) video.pause();
     },
     { threshold: 0.05 },
   ).observe(stage);
 
+  // The silent loop steps aside while the sound reel (or any film) plays in the viewer.
+  let viewerOpen = false;
+  document.addEventListener('viewer:toggle', (e) => {
+    viewerOpen = Boolean((e as CustomEvent<boolean>).detail);
+    if (viewerOpen) video.pause();
+    else if (inView && !userPaused && !document.hidden) play();
+  });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) video.pause();
-    else if (inView && !userPaused) play();
+    else if (inView && !userPaused && !viewerOpen) play();
   });
 
   if (env.reduced) return;

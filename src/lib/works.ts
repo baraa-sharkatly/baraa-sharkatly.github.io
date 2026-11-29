@@ -1,5 +1,7 @@
 import data from '../data/works.json';
 import media from '../data/media.json';
+import reel from '../data/showreel.json';
+import { ui } from '../i18n/ui';
 
 export type Lang = 'en' | 'ar';
 export type Localized = Record<Lang, string>;
@@ -85,9 +87,22 @@ export function clock(seconds: number): string {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }
 
+/** The showreel director's cut rides in the viewer as its own one-film campaign. */
+export const SHOWREEL_ID = 'showreel';
+
 /** Client-side payload for the viewer: everything it needs, nothing it doesn't. */
 export function viewerPayload(lang: Lang) {
-  return campaigns.map((c) => ({
+  const t = ui[lang].hero;
+  const showreel = {
+    id: SHOWREEL_ID,
+    client: ui[lang].name,
+    sector: t.reelSector,
+    summary: t.reelSummary,
+    accent: '#ff3d2e',
+    disciplines: ['ai', 'motion', 'edit', 'presenter'] as Discipline[],
+    videos: [{ id: SHOWREEL_ID, title: t.reelTitle, duration: reel.duration, color: reel.color }],
+  };
+  return [showreel, ...campaigns.map((c) => ({
     id: c.id,
     client: c.client[lang],
     sector: c.sector[lang],
@@ -100,5 +115,5 @@ export function viewerPayload(lang: Lang) {
       duration: v.duration,
       color: v.color,
     })),
-  }));
+  }))];
 }

@@ -33,6 +33,11 @@ export const ui = {
       slate: 'Baraa Sharkatly · Reel',
       playReel: 'Play showreel',
       pauseReel: 'Pause showreel',
+      playSound: 'Play the reel',
+      soundOn: 'Sound on',
+      reelTitle: 'Showreel — director’s cut',
+      reelSector: 'Showreel',
+      reelSummary: 'Thirty seconds across every campaign: AI-generated worlds, kinetic Arabic type, product UI and on-camera work, cut to the films’ own sound.',
     },
     statement: {
       lines: [
@@ -172,6 +177,11 @@ export const ui = {
       slate: 'Baraa Sharkatly · Reel',
       playReel: 'تشغيل الشوريل',
       pauseReel: 'إيقاف الشوريل',
+      playSound: 'شغّل الشوريل',
+      soundOn: 'بالصوت',
+      reelTitle: 'الشوريل — النسخة الكاملة',
+      reelSector: 'شوريل',
+      reelSummary: 'ثلاثون ثانية عبر كل الحملات: عوالم مولّدة بالذكاء الاصطناعي، كتابة عربية حركية، واجهات منتجات وظهور أمام الكاميرا — بصوت الأفلام نفسها.',
     },
     statement: {
       lines: [

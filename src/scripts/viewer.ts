@@ -241,6 +241,7 @@ export function initViewer() {
     lenis?.stop();
     if (!dialog.open) dialog.showModal();
     document.documentElement.classList.add('viewer-open');
+    document.dispatchEvent(new CustomEvent('viewer:toggle', { detail: true }));
     // Push before setActive() so its replaceState edits the viewer's own history entry.
     if (push && !history.state?.film) {
       history.pushState({ film: filmId }, '', `#film/${filmId}`);
@@ -287,6 +288,7 @@ export function initViewer() {
     cancelAnimationFrame(raf);
     dialog.close();
     document.documentElement.classList.remove('viewer-open');
+    document.dispatchEvent(new CustomEvent('viewer:toggle', { detail: false }));
     hint.hidden = true;
     lenis?.start();
     suspendPreviews(false);
@@ -310,7 +312,13 @@ export function initViewer() {
     const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-film]');
     if (!trigger || dialog.contains(trigger)) return;
     e.preventDefault();
-    const from = trigger.querySelector<HTMLElement>('.frame') ?? trigger.closest<HTMLElement>('.z-item')?.querySelector<HTMLElement>('.frame') ?? trigger;
+    // data-film-from lets a control (e.g. the hero's sound button) grow the viewer out of another frame.
+    const fromSel = trigger.dataset.filmFrom;
+    const from =
+      (fromSel ? document.querySelector<HTMLElement>(fromSel) : null) ??
+      trigger.querySelector<HTMLElement>('.frame') ??
+      trigger.closest<HTMLElement>('.z-item')?.querySelector<HTMLElement>('.frame') ??
+      trigger;
     open(trigger.dataset.film!, from);
   });
 

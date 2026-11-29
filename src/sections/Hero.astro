@@ -1,6 +1,7 @@
 ---
 import { ui } from '../i18n/ui';
-import { mediaUrl, type Lang } from '../lib/works';
+import { mediaUrl, clock, type Lang } from '../lib/works';
+import reel from '../data/showreel.json';
 
 interface Props {
   lang: Lang;
@@ -8,6 +9,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 const rtl = t.dir === 'rtl';
+const reelLength = clock(reel.duration);
 
 // The name is split at build time so the intro can reveal it unit by unit without JS.
 // Latin splits per letter; Arabic letters must stay joined, so RTL splits per word.
@@ -62,6 +64,8 @@ const rows = t.nameRows.map((row, r) => {
             aria-hidden="true"
             tabindex="-1"
             data-src={mediaUrl('showreel', 'reel.mp4')}></video>
+          {/* The whole frame is a mouse target for the sound reel; keyboard users get the CTA below. */}
+          <button class="hero__hit" type="button" tabindex="-1" aria-hidden="true" data-film="showreel" data-film-from="[data-hero-frame]" data-cursor-label={t.hero.playSound} data-cursor-duration={reelLength}></button>
           <div class="hero__chrome" data-hero-chrome>
             <span class="corners" aria-hidden="true"></span>
             <div class="hero__osd mono" aria-hidden="true">
@@ -69,6 +73,17 @@ const rows = t.nameRows.map((row, r) => {
               <span class="hero__osd-tc" data-hero-tc>00:00:00:00</span>
               <span class="hero__osd-bottom">9:16 · 1080×1920</span>
             </div>
+            <button class="hero__sound" type="button" data-film="showreel" data-film-from="[data-hero-frame]" data-magnetic>
+              <span class="hero__sound-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg></span>
+              <span class="hero__sound-text">
+                <span class="hero__sound-label">{t.hero.playSound}</span>
+                <span class="hero__sound-meta mono" aria-hidden="true">
+                  <span class="hero__eq"><i></i><i></i><i></i><i></i></span>
+                  {t.hero.soundOn} · <span dir="ltr">{reelLength}</span>
+                </span>
+                <span class="sr-only">— {t.hero.soundOn}, {reelLength}</span>
+              </span>
+            </button>
             <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" aria-label={t.hero.playReel} data-label-play={t.hero.playReel} data-label-pause={t.hero.pauseReel}>
               <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-play"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
               <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"></path></svg>
@@ -300,6 +315,167 @@ const rows = t.nameRows.map((row, r) => {
 
   .hero__toggle[aria-pressed='true'] .icon-pause {
     display: block;
+  }
+
+  /* ── The hook: sound-on reel ── */
+  .hero__hit {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    inline-size: 100%;
+    block-size: 100%;
+    background: transparent;
+  }
+
+  /* Dead centre of the frame: the one band the name's outline layer never crosses. */
+  .hero__sound {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem 1.2rem 0.5rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(10 10 11 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    color: #fff;
+    white-space: nowrap;
+    pointer-events: auto;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+    transition:
+      background-color 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
+  }
+
+  .hero__sound:hover,
+  .hero__sound:focus-visible {
+    background: var(--rec-fill);
+    border-color: var(--rec-fill);
+  }
+
+  .hero__sound-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    border-radius: 50%;
+    background: var(--rec-fill);
+    flex: none;
+  }
+
+  /* A slow pulse ring: the one element on the page that asks to be pressed. */
+  .hero__sound-icon::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--rec);
+    animation: sound-pulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) 2.6s infinite;
+    opacity: 0;
+  }
+
+  .hero__sound:hover .hero__sound-icon {
+    background: #fff;
+    color: var(--rec-fill);
+  }
+
+  .hero__sound-icon svg {
+    inline-size: 1.05rem;
+    translate: 1px 0;
+  }
+
+  .hero__sound-text {
+    display: grid;
+    gap: 0.15rem;
+    text-align: start;
+  }
+
+  .hero__sound-label {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.1;
+  }
+
+  .hero__sound-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.62rem;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  :root[dir='rtl'] .hero__sound-meta {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    font-size: 0.72rem;
+  }
+
+  .hero__eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 0.7rem;
+  }
+
+  .hero__eq i {
+    inline-size: 2px;
+    block-size: 100%;
+    background: var(--rec);
+    transform-origin: bottom;
+    animation: eq 0.9s ease-in-out infinite alternate;
+  }
+
+  .hero__eq i:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+  .hero__eq i:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+  .hero__eq i:nth-child(4) {
+    animation-delay: -0.15s;
+  }
+
+  .hero__sound:hover .hero__eq i {
+    background: #fff;
+  }
+
+  @keyframes eq {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes sound-pulse {
+    0% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero__sound {
+      gap: 0.6rem;
+      padding: 0.4rem 0.95rem 0.4rem 0.4rem;
+    }
+    .hero__sound-icon {
+      inline-size: 2.2rem;
+      block-size: 2.2rem;
+    }
+    .hero__sound-label {
+      font-size: 0.85rem;
+    }
   }
 
   .hero__flash {
