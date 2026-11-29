@@ -14,9 +14,28 @@ const rulerMarks = Array.from({ length: Math.floor(maxTrack / 30) + 1 }, (_, i) 
 const first = featured[0];
 const firstCampaign = campaigns.find((c) => c.id === first.campaignId)!;
 
+/** 25 → "0:25" — the short form used on the cursor disc. */
+const short = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+const total = campaigns.reduce((n, c) => n + c.videos.length, 0);
+const pad = (n: number) => String(n).padStart(2, '0');
+const count = (f: Discipline | 'all') =>
+  f === 'all' ? total : campaigns.filter((c) => c.disciplines.includes(f)).reduce((n, c) => n + c.videos.length, 0);
+const L =
+  lang === 'en'
+    ? { filter: 'Filter by discipline', clip: 'Clip', dur: 'Duration', format: 'Format', craft: 'Craft', play: 'Play' }
+    : { filter: 'تصفية حسب التخصص', clip: 'مقطع', dur: 'المدة', format: 'الصيغة', craft: 'التخصص', play: 'شغّل' };
+let seq = 0;
+const order = new Map<string, { no: number; track: string }>();
+campaigns.forEach((c, ti) => c.videos.forEach((v) => order.set(v.id, { no: ++seq, track: `V${ti + 1}` })));
+const firstAt = order.get(first.id)!;
+
 const clipData = campaigns.flatMap((c) =>
   c.videos.map((v) => ({
     id: v.id,
+    no: pad(order.get(v.id)!.no),
+    track: order.get(v.id)!.track,
+    dur: v.duration,
+    len: short(v.duration),
     title: v.title[lang],
     client: c.client[lang],
     sector: c.sector[lang],
@@ -36,11 +55,14 @@ const clipData = campaigns.flatMap((c) =>
 
   <div class="suite__bar">
     <p class="suite__intro">{t.suite.intro}</p>
-    <div class="suite__filters" role="group" aria-label={lang === 'en' ? 'Filter by discipline' : 'تصفية حسب التخصص'}>
+    <div class="suite__filters" role="group" aria-label={L.filter}>
       {
         filters.map((f) => (
-          <button type="button" class="chip" data-filter-btn={f} aria-pressed={f === 'all' ? 'true' : 'false'}>
-            {f === 'all' ? t.suite.all : t.disciplines[f]}
+          <button type="button" class="filter mono" data-filter-btn={f} aria-pressed={f === 'all' ? 'true' : 'false'}>
+            <span class="filter__name">{f === 'all' ? t.suite.all : t.disciplines[f]}</span>
+            <span class="filter__count" aria-hidden="true">
+              {pad(count(f))}
+            </span>
           </button>
         ))
       }
@@ -51,20 +73,63 @@ const clipData = campaigns.flatMap((c) =>
   <div class="suite__desk">
     <div class="suite__monitor">
       <span class="suite__monitor-label mono">{t.suite.monitor}</span>
-      <div class="frame suite__screen" data-monitor>
-        <Poster id={first.id} sizes="320px" class="suite__poster" />
+      <!-- Pointer shortcut only: the "Open film" button beside it is the keyboard/AT route. -->
+      <div
+        class="frame suite__screen"
+        data-monitor
+        data-film={first.id}
+        data-cursor-label={L.play}
+        data-cursor-duration={short(first.duration)}
+      >
+        <Poster id={first.id} sizes="360px" class="suite__poster" />
         <video data-monitor-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         <span class="corners" aria-hidden="true"></span>
         <span class="suite__screen-tc mono" data-monitor-tc aria-hidden="true">{timecode(first.duration)}</span>
+        <span class="suite__scrub" data-monitor-scrub aria-hidden="true"></span>
       </div>
     </div>
 
-    <div class="suite__meta" data-monitor-meta aria-live="polite">
-      <span class="mono suite__meta-client" data-m-client>{firstCampaign.client[lang]}</span>
-      <p class="suite__meta-title" data-m-title>{first.title[lang]}</p>
-      <p class="suite__meta-sector" data-m-sector>{firstCampaign.sector[lang]}</p>
-      <p class="suite__meta-summary" data-m-summary>{firstCampaign.summary[lang]}</p>
+    <div class="suite__meta" data-monitor-meta>
+      <div class="suite__meta-top">
+        <span class="mono suite__meta-client" data-m-client>{firstCampaign.client[lang]}</span>
+        <span class="mono suite__meta-no" aria-hidden="true">
+          {L.clip} <span data-m-no>{pad(firstAt.no)}</span> / {pad(total)}
+        </span>
+      </div>
+      <dl class="suite__specs mono" aria-hidden="true">
+        <div>
+          <dt>{t.suite.track}</dt>
+          <dd data-m-track>{firstAt.track}</dd>
+        </div>
+        <div>
+          <dt>{L.dur}</dt>
+          <dd data-m-dur dir="ltr">{clock(first.duration)}</dd>
+        </div>
+        <div>
+          <dt>{L.format}</dt>
+          <dd dir="ltr">9:16</dd>
+        </div>
+        <div>
+          <dt>{L.craft}</dt>
+          <dd data-m-tags>{firstCampaign.disciplines.map((d) => t.disciplines[d]).join(' · ')}</dd>
+        </div>
+      </dl>
+      <div class="suite__meta-body" aria-live="polite">
+        <p class="suite__meta-title" data-m-title>{first.title[lang]}</p>
+        <p class="suite__meta-sector" data-m-sector>{firstCampaign.sector[lang]}</p>
+        <p class="suite__meta-summary" data-m-summary>{firstCampaign.summary[lang]}</p>
+      </div>
       <button type="button" class="pill pill--rec suite__open" data-m-open data-film={first.id} data-magnetic>{t.suite.open}</button>
+    </div>
+
+    <!-- Decorative PPM: two channels that only move while the monitor is rolling. -->
+    <div class="meters" aria-hidden="true">
+      <div class="meters__scale mono"><span>0</span><span>-6</span><span>-12</span><span>-24</span><span>-48</span></div>
+      <div class="meters__bars">
+        <span class="meters__ch"><i></i></span>
+        <span class="meters__ch"><i></i></span>
+      </div>
+      <div class="meters__lr mono"><span>L</span><span>R</span></div>
     </div>
 
     <div class="timeline" dir="ltr" data-timeline data-max={maxTrack}>
@@ -79,21 +144,25 @@ const clipData = campaigns.flatMap((c) =>
                 <span class="mono track__no">V{ti + 1}</span>
                 <span class="track__name">{c.client[lang]}</span>
               </div>
-              <ul class="track__lane">
-                {c.videos.map((v) => (
+              <ul class="track__lane" data-cursor-hide>
+                {c.videos.map((v, vi) => (
                   <li style={`--w:${(v.duration / maxTrack) * 100}%`}>
                     <button
                       type="button"
                       class="clip"
                       data-clip={v.id}
                       data-film={v.id}
-                      data-cursor-label={t.featured.watch}
                       style={`--accent:${c.accent}`}
                       data-poster={mediaUrl(v.id, 'poster-400.webp')}
-                      aria-label={`${v.title[lang]} — ${c.client[lang]}, ${clock(v.duration)}`}
                     >
+                      <span class="clip__no mono" aria-hidden="true">
+                        {pad(vi + 1)}
+                      </span>
                       <span class="clip__name" dir={t.dir}>
                         {v.title[lang]}
+                      </span>
+                      <span class="sr-only">
+                        — {c.client[lang]}, {clock(v.duration)}
                       </span>
                     </button>
                   </li>
@@ -103,7 +172,12 @@ const clipData = campaigns.flatMap((c) =>
           ))
         }
       </ol>
-      <div class="timeline__playhead" data-playhead aria-hidden="true"><span class="mono" data-playhead-tc>00:00</span></div>
+      <div class="timeline__playhead" data-playhead aria-hidden="true">
+        <span class="timeline__flag">
+          <b data-playhead-title dir="auto"></b>
+          <span class="mono" data-playhead-tc>00:00</span>
+        </span>
+      </div>
     </div>
   </div>
 
@@ -114,14 +188,14 @@ const clipData = campaigns.flatMap((c) =>
         <div class="row" data-row data-disciplines={c.disciplines.join(' ')}>
           <div class="row__head">
             <h3 class="row__client">{c.client[lang]}</h3>
-            <span class="mono row__meta">
+            <span class="row__meta">
               {c.sector[lang]} · {c.videos.length} {t.suite.films}
             </span>
           </div>
           <ul class="row__scroller">
             {c.videos.map((v) => (
               <li>
-                <button type="button" class="card" data-film={v.id}>
+                <button type="button" class="card" data-film={v.id} data-cursor-label={L.play} data-cursor-duration={short(v.duration)}>
                   <span class="frame card__frame" style={`background:${v.color}`}>
                     <Poster id={v.id} sizes="44vw" />
                     <span class="card__tc mono" aria-hidden="true">
@@ -136,6 +210,11 @@ const clipData = campaigns.flatMap((c) =>
               </li>
             ))}
           </ul>
+          {c.videos.length > 1 && (
+            <div class="row__progress" style={`--n:${c.videos.length}`} aria-hidden="true">
+              <i data-row-thumb />
+            </div>
+          )}
         </div>
       ))
     }
@@ -150,15 +229,16 @@ const clipData = campaigns.flatMap((c) =>
     background: var(--ink);
     /* RTL: the reel rows' negative margins otherwise leak scrollable overflow to the left. */
     overflow-x: clip;
+    /* The end padding stays ≥ 5rem so the fixed scrubber never sits on the timeline's last track. */
     padding-block: clamp(5rem, 12vh, 8rem);
   }
 
   .suite__bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 1.25rem 2rem;
+    gap: 0.75rem 2rem;
     margin-block-end: clamp(1.5rem, 4vh, 2.5rem);
   }
 
@@ -167,34 +247,63 @@ const clipData = campaigns.flatMap((c) =>
     color: var(--bone-2);
   }
 
+  /* ── Filters: mono text toggles, marked with a REC underline ── */
   .suite__filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0 1.75rem;
   }
 
-  .chip {
-    min-block-size: 2.5rem;
-    padding: 0.45rem 1rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font-size: var(--step--1);
-    color: var(--bone-2);
-    transition:
-      background-color 0.25s,
-      color 0.25s,
-      border-color 0.25s;
+  .filter {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    min-block-size: 2.75rem;
+    padding-block: 0.8rem;
+    color: var(--mute);
+    transition: color 0.25s;
   }
 
-  .chip:hover {
-    border-color: var(--bone);
+  .filter::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0.5rem;
+    block-size: 1px;
+    background: var(--rec);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  :root[dir='rtl'] .filter::after {
+    transform-origin: 100% 50%;
+  }
+
+  .filter__count {
+    font-size: 0.58rem;
+    color: var(--mute);
+    transition: color 0.25s;
+  }
+
+  .filter:hover,
+  .filter[aria-pressed='true'] {
     color: var(--bone);
   }
 
-  .chip[aria-pressed='true'] {
-    background: var(--bone);
-    border-color: var(--bone);
-    color: var(--ink);
+  .filter[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+
+  .filter[aria-pressed='true'] .filter__count {
+    color: var(--rec);
+  }
+
+  :root[dir='rtl'] .filter__name {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    font-size: 0.85rem;
   }
 
   /* ── Desk (desktop) ── */
@@ -205,15 +314,18 @@ const clipData = campaigns.flatMap((c) =>
   .suite__monitor {
     grid-area: monitor;
     display: grid;
+    grid-template-rows: auto 1fr;
     gap: 0.6rem;
   }
 
   .suite__monitor-label {
     color: var(--mute);
+    line-height: 1.5;
   }
 
   .suite__screen {
-    block-size: min(56vh, 34rem);
+    block-size: clamp(22rem, 62vh, 42rem);
+    cursor: pointer;
   }
 
   .suite__screen-tc {
@@ -230,32 +342,96 @@ const clipData = campaigns.flatMap((c) =>
     transition: opacity 0.25s;
   }
 
+  /* Hover-scrub position, drawn along the monitor's bottom edge. */
+  .suite__scrub {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 3;
+    block-size: 3px;
+    background: var(--rec);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .suite__screen.is-scrubbing .suite__scrub {
+    opacity: 1;
+  }
+
   .suite__meta {
     grid-area: meta;
-    display: grid;
-    gap: 0.75rem;
-    max-inline-size: 40rem;
-    padding-block-end: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .suite__meta-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-end: 0.6rem;
+    border-block-end: 1px solid var(--line);
+    line-height: 1.5;
   }
 
   .suite__meta-client {
     color: var(--rec);
   }
 
-  :root[dir='rtl'] .suite__meta-client {
+  .suite__meta-no {
+    color: var(--mute);
+    white-space: nowrap;
+  }
+
+  .suite__specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem clamp(1.5rem, 3vw, 3rem);
+    padding-block-start: 0.9rem;
+    font-size: 0.68rem;
+    color: var(--bone-2);
+  }
+
+  .suite__specs dt {
+    margin-block-end: 0.2rem;
+    font-size: 0.58rem;
+    color: var(--mute);
+  }
+
+  :root[dir='rtl'] .suite__monitor-label,
+  :root[dir='rtl'] .suite__meta-client,
+  :root[dir='rtl'] .suite__meta-no,
+  :root[dir='rtl'] .suite__specs {
     font-family: var(--font-text);
     letter-spacing: 0;
     font-size: 0.85rem;
   }
 
+  :root[dir='rtl'] .suite__specs dt {
+    font-size: 0.72rem;
+  }
+
+  .suite__meta-body {
+    display: grid;
+    gap: 0.75rem;
+    margin-block-start: auto;
+    padding-block-start: 1.5rem;
+  }
+
   .suite__meta-title {
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 1.2rem + 3.4vw, 5rem);
+    font-size: clamp(3rem, 0.6rem + 5.2vw, 6.75rem);
     font-weight: 800;
     font-stretch: 66%;
-    line-height: 0.92;
+    line-height: 0.9;
     letter-spacing: -0.02em;
     text-transform: uppercase;
+    text-wrap: balance;
+    /* Optical: pull the heavy caps onto the column edge. */
+    margin-inline-start: -0.04em;
   }
 
   :root[dir='rtl'] .suite__meta-title {
@@ -263,11 +439,16 @@ const clipData = campaigns.flatMap((c) =>
     letter-spacing: 0;
     line-height: 1.2;
     font-weight: 700;
+    font-size: clamp(2.5rem, 0.8rem + 3.8vw, 5rem);
+    margin-inline-start: 0;
   }
 
   .suite__meta-sector {
+    font-stretch: 125%;
+    font-weight: 500;
+    font-size: var(--step-0);
+    text-transform: lowercase;
     color: var(--bone-2);
-    font-size: var(--step-1);
   }
 
   .suite__meta-summary {
@@ -276,11 +457,118 @@ const clipData = campaigns.flatMap((c) =>
   }
 
   .suite__open {
-    justify-self: start;
-    margin-block-start: 0.5rem;
+    align-self: flex-start;
+    margin-block-start: 1.25rem;
   }
 
-  /* timeline */
+  /* ── Audio meters (decorative) ── */
+  .meters {
+    grid-area: meters;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr auto;
+    gap: 0.4rem 0.5rem;
+    /* Start level with the monitor glass, below the label row. */
+    padding-block-start: calc(0.72rem * 1.5 + 0.6rem);
+    direction: ltr;
+  }
+
+  .meters__scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 0.5rem;
+    line-height: 1;
+    color: var(--mute);
+  }
+
+  .meters__bars {
+    display: flex;
+    gap: 3px;
+  }
+
+  .meters__ch {
+    position: relative;
+    inline-size: 6px;
+    block-size: 100%;
+    overflow: hidden;
+    background: linear-gradient(to top, var(--bone-2) 0 80%, var(--rec) 80%);
+    -webkit-mask-image: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 5px);
+    mask-image: repeating-linear-gradient(to top, #000 0 3px, transparent 3px 5px);
+  }
+
+  /* The unlit part of each channel: a cover that scales from the top (transform only). */
+  .meters__ch i {
+    position: absolute;
+    inset: 0;
+    background: #2a2a2e;
+    transform: scaleY(0.97);
+    transform-origin: 50% 0;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .suite__desk[data-playing] .meters__ch i {
+    animation: meter-l 1.7s ease-in-out infinite alternate;
+  }
+
+  .suite__desk[data-playing] .meters__ch + .meters__ch i {
+    animation: meter-r 2.1s ease-in-out -0.6s infinite alternate;
+  }
+
+  .meters__lr {
+    grid-column: 2;
+    display: flex;
+    gap: 3px;
+    font-size: 0.5rem;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--mute);
+  }
+
+  .meters__lr span {
+    inline-size: 6px;
+    text-align: center;
+  }
+
+  @keyframes meter-l {
+    0% { transform: scaleY(0.52); }
+    11% { transform: scaleY(0.3); }
+    23% { transform: scaleY(0.44); }
+    36% { transform: scaleY(0.22); }
+    50% { transform: scaleY(0.38); }
+    63% { transform: scaleY(0.26); }
+    77% { transform: scaleY(0.48); }
+    90% { transform: scaleY(0.3); }
+    100% { transform: scaleY(0.4); }
+  }
+
+  @keyframes meter-r {
+    0% { transform: scaleY(0.46); }
+    14% { transform: scaleY(0.34); }
+    27% { transform: scaleY(0.24); }
+    41% { transform: scaleY(0.42); }
+    55% { transform: scaleY(0.28); }
+    68% { transform: scaleY(0.5); }
+    82% { transform: scaleY(0.32); }
+    100% { transform: scaleY(0.36); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meters__ch i,
+    .suite__desk[data-playing] .meters__ch i,
+    .suite__desk[data-playing] .meters__ch + .meters__ch i {
+      animation: none;
+      transition: none;
+      transform: scaleY(0.42);
+    }
+    .meters__ch + .meters__ch i,
+    .suite__desk[data-playing] .meters__ch + .meters__ch i {
+      transform: scaleY(0.48);
+    }
+  }
+
+  /* ── Timeline ── */
   .timeline {
     grid-area: timeline;
     position: relative;
@@ -349,14 +637,17 @@ const clipData = campaigns.flatMap((c) =>
   .track__lane > li {
     flex: 0 0 calc(var(--w) - 2px);
     min-inline-size: 0;
+    container-type: inline-size;
   }
 
   .clip {
     position: relative;
     display: flex;
     align-items: flex-end;
+    gap: 0.35rem;
     inline-size: 100%;
     block-size: 100%;
+    padding: 0 0.35rem 0.3rem;
     overflow: hidden;
     border-radius: 3px;
     background-color: var(--ink-3);
@@ -386,10 +677,23 @@ const clipData = campaigns.flatMap((c) =>
     background: var(--accent);
   }
 
+  /* Short label: the clip's slot number always fits; the title joins it only when there's room.
+     The full title lives in the playhead flag. */
+  .clip__no {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    font-size: 0.56rem;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    color: rgb(255 255 255 / 0.72);
+  }
+
   .clip__name {
     position: relative;
     z-index: 1;
-    padding: 0 0.4rem 0.3rem;
+    flex: 1;
+    min-inline-size: 0;
     font-size: 0.68rem;
     font-weight: 600;
     line-height: 1.2;
@@ -397,6 +701,12 @@ const clipData = campaigns.flatMap((c) =>
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  @container (max-width: 6rem) {
+    .clip__name {
+      display: none;
+    }
   }
 
   .clip:hover,
@@ -412,8 +722,9 @@ const clipData = campaigns.flatMap((c) =>
 
   .timeline__playhead {
     position: absolute;
-    inset-block: 0.5rem 0.5rem;
+    inset-block: 0 0.5rem;
     left: 0;
+    z-index: 4;
     inline-size: 1px;
     background: var(--rec);
     pointer-events: none;
@@ -421,19 +732,44 @@ const clipData = campaigns.flatMap((c) =>
     transition: opacity 0.2s;
   }
 
-  .timeline__playhead span {
+  /* The flag rides on the timeline's top edge so the ruler stays readable. */
+  .timeline__flag {
     position: absolute;
-    inset-block-start: -0.1rem;
-    left: 50%;
-    translate: -50% 0;
-    padding: 0.1rem 0.35rem;
-    background: var(--rec);
+    bottom: 100%;
+    left: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0.28rem 0.5rem;
+    background: var(--rec-fill);
     color: #fff;
-    font-size: 0.58rem;
-    border-radius: 2px;
+    border-radius: 2px 2px 2px 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
-  .timeline:hover .timeline__playhead {
+  .timeline__flag b {
+    font-weight: 600;
+  }
+
+  .timeline__flag b:empty {
+    display: none;
+  }
+
+  .timeline__flag .mono {
+    font-size: 0.6rem;
+  }
+
+  .timeline__playhead.is-flip .timeline__flag {
+    left: auto;
+    right: 0;
+    border-radius: 2px 2px 0 2px;
+  }
+
+  .timeline:hover .timeline__playhead,
+  .timeline:focus-within .timeline__playhead.is-keyed {
     opacity: 1;
   }
 
@@ -441,7 +777,7 @@ const clipData = campaigns.flatMap((c) =>
   .suite__rows {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
+    gap: 2.75rem;
   }
 
   .row {
@@ -453,34 +789,40 @@ const clipData = campaigns.flatMap((c) =>
   }
 
   .row__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    margin-block-end: 0.9rem;
+    display: grid;
+    gap: 0.3rem;
+    margin-block-end: 1rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--line);
   }
 
   .row__client {
     font-family: var(--font-display);
-    font-size: var(--step-2);
-    font-weight: 800;
-    font-stretch: 72%;
-    line-height: 1.05;
-    text-transform: uppercase;
+    font-size: clamp(1.3rem, 1rem + 1.6vw, 2rem);
+    font-weight: 500;
+    font-stretch: 125%;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   :root[dir='rtl'] .row__client {
-    text-transform: none;
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
   }
 
   .row__meta {
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-stretch: 125%;
+    letter-spacing: 0.01em;
+    text-transform: lowercase;
+    font-variant-numeric: tabular-nums;
     color: var(--mute);
   }
 
   :root[dir='rtl'] .row__meta {
-    font-family: var(--font-text);
     letter-spacing: 0;
     font-size: 0.8rem;
   }
@@ -504,6 +846,51 @@ const clipData = campaigns.flatMap((c) =>
   .row__scroller > li {
     flex: 0 0 clamp(9.5rem, 42vw, 15rem);
     scroll-snap-align: start;
+  }
+
+  /* Position indicator: one thumb per row, travelling with the row's scroll. */
+  .row__progress {
+    --d: 1;
+    block-size: 2px;
+    margin-block-start: 0.5rem;
+    overflow: hidden;
+    border-radius: 1px;
+    background: var(--line);
+  }
+
+  :root[dir='rtl'] .row__progress {
+    --d: -1;
+  }
+
+  .row__progress i {
+    display: block;
+    block-size: 100%;
+    inline-size: calc(100% / var(--n));
+    background: var(--rec);
+    /* --p is the JS fallback (0–1) for browsers without scroll-driven animations. */
+    transform: translateX(calc(var(--p, 0) * (var(--n) - 1) * 100% * var(--d)));
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .row {
+      timeline-scope: --row;
+    }
+    .row__scroller {
+      scroll-timeline: --row inline;
+    }
+    .row__progress i {
+      animation: row-pos linear both;
+      animation-timeline: --row;
+    }
+  }
+
+  @keyframes row-pos {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc((var(--n) - 1) * 100% * var(--d)));
+    }
   }
 
   .card {
@@ -542,12 +929,12 @@ const clipData = campaigns.flatMap((c) =>
   @media (min-width: 1024px) and (hover: hover) {
     .suite__desk {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr) auto;
       grid-template-areas:
-        'monitor meta'
-        'timeline timeline';
-      gap: 2rem 3rem;
-      align-items: end;
+        'monitor meta meters'
+        'timeline timeline timeline';
+      gap: 2.25rem clamp(2rem, 3.5vw, 3.5rem);
+      align-items: stretch;
     }
     .suite__rows {
       display: none;

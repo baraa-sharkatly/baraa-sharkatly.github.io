@@ -52,10 +52,18 @@ function initScroll() {
 
 /** Runs after the first frame is on screen so the bundle never delays first paint. */
 export function boot() {
-  requestAnimationFrame(() => setTimeout(start, 0));
+  requestAnimationFrame(() => setTimeout(() => void start(), 0));
 }
 
-function start() {
+/** Hands the main thread back between init steps so no single task blocks input for long. */
+const yieldToMain = () =>
+  new Promise<void>((resolve) => {
+    const sched = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    if (sched?.yield) sched.yield().then(resolve);
+    else setTimeout(resolve, 0);
+  });
+
+async function start() {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   gsap.config({ nullTargetWarn: false });
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -91,6 +99,7 @@ function start() {
     } catch (err) {
       console.error(`[init:${name}]`, err);
     }
+    await yieldToMain();
   }
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());

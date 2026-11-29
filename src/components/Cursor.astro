@@ -1,6 +1,18 @@
-<div class="cursor" aria-hidden="true" data-cursor>
-  <span class="cursor__ring"><span class="cursor__label mono" data-cursor-label></span></span>
-  <span class="cursor__dot"></span>
+---
+// The cursor is the site's playhead: a REC-red line with a triangular head. It opens into a
+// bone "PLAY ▸ 0:25" disc over playable media and lies down into an underline over links.
+// Base.astro mounts it without props, so the language comes from the route.
+const ar = Astro.url.pathname.split('/').includes('ar');
+---
+
+<div class="cursor" aria-hidden="true" data-cursor data-play={ar ? 'شغّل' : 'Play'} data-arrow={ar ? '◂' : '▸'}>
+  <div class="cursor__pos">
+    <div class="cursor__vel">
+      <span class="cursor__line"></span>
+      <span class="cursor__disc"></span>
+    </div>
+    <span class="cursor__label mono" data-cursor-label></span>
+  </div>
 </div>
 
 <style>
@@ -18,75 +30,133 @@
     :global(html.has-cursor [data-cursor-label]) {
       cursor: none;
     }
+    /* Form controls keep the system cursor; the playhead steps aside over them. */
+    :global(html.has-cursor input),
+    :global(html.has-cursor textarea),
+    :global(html.has-cursor select) {
+      cursor: auto;
+    }
     :global(html.has-cursor input[type='range']) {
       cursor: pointer;
     }
   }
 
-  .cursor__ring,
-  .cursor__dot {
+  /* Zero-size anchor at the pointer's hot spot; everything hangs off it. */
+  .cursor__pos {
     position: fixed;
     top: 0;
     left: 0;
     z-index: 300;
+    inline-size: 0;
+    block-size: 0;
     pointer-events: none;
-    border-radius: 50%;
     will-change: transform;
-  }
-
-  .cursor__dot {
-    inline-size: 6px;
-    block-size: 6px;
-    margin: -3px 0 0 -3px;
-    background: var(--rec);
-  }
-
-  .cursor__ring {
-    display: grid;
-    place-items: center;
-    inline-size: 38px;
-    block-size: 38px;
-    margin: -19px 0 0 -19px;
-    border: 1px solid rgb(237 233 227 / 0.55);
-    transition:
-      inline-size 0.35s var(--ease-out),
-      block-size 0.35s var(--ease-out),
-      margin 0.35s var(--ease-out),
-      background-color 0.35s var(--ease-out),
-      border-color 0.35s var(--ease-out);
-  }
-
-  .cursor__label {
-    opacity: 0;
-    color: var(--ink);
-    font-size: 0.62rem;
     transition: opacity 0.2s;
   }
 
-  .cursor.is-link .cursor__ring {
-    inline-size: 56px;
-    block-size: 56px;
-    margin: -28px 0 0 -28px;
-    border-color: var(--rec);
+  /* Velocity stretch (scaleX) is applied here so the label never distorts. */
+  .cursor__vel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
   }
 
-  .cursor.is-label .cursor__ring {
-    inline-size: 84px;
-    block-size: 84px;
-    margin: -42px 0 0 -42px;
+  .cursor__line {
+    position: absolute;
+    top: 0;
+    left: -0.5px;
+    inline-size: 1px;
+    block-size: 28px;
+    background: var(--rec);
+    transform-origin: 50% 50%;
+    transition:
+      transform 0.4s var(--ease-out),
+      opacity 0.2s;
+  }
+
+  /* Playhead head: a small downward triangle centred on the hot spot. */
+  .cursor__line::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    border-inline: 4px solid transparent;
+    border-block-start: 6px solid var(--rec);
+    translate: -50% 0;
+    transition: opacity 0.2s;
+  }
+
+  .cursor__disc {
+    position: absolute;
+    top: -36px;
+    left: -36px;
+    inline-size: 72px;
+    block-size: 72px;
+    border-radius: 50%;
     background: var(--bone);
-    border-color: var(--bone);
+    transform: scale(0);
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .cursor__label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    inline-size: 64px;
+    color: var(--ink);
+    font-size: 0.56rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s;
+  }
+
+  .cursor__label :global(span) {
+    display: block;
+  }
+
+  .cursor__label :global(span[dir='ltr']) {
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
+  }
+
+  :root[dir='rtl'] .cursor__label {
+    font-family: var(--font-text);
+    font-size: 0.68rem;
+    letter-spacing: 0;
+  }
+
+  /* Over text links and buttons: the line lies down into an underline just below the pointer. */
+  .cursor.is-link .cursor__line {
+    transform: translateY(-4px) rotate(90deg);
+  }
+
+  .cursor.is-link .cursor__line::before {
+    opacity: 0;
+  }
+
+  /* Over playable media: the line gives way to the disc. */
+  .cursor.is-label .cursor__line {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
+  .cursor.is-label .cursor__disc {
+    transform: scale(1);
   }
 
   .cursor.is-label .cursor__label {
     opacity: 1;
+    transition-delay: 0.08s;
   }
 
-  .cursor.is-label .cursor__dot {
-    opacity: 0;
-  }
-
-  .cursor.is-hidden {
+  /* Off-window, over form fields, or where the timeline's own playhead takes over. */
+  .cursor.is-hidden .cursor__pos,
+  .cursor.is-away .cursor__pos {
     opacity: 0;
   }
 </style>

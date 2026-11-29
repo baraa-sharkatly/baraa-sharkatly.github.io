@@ -371,44 +371,327 @@ html.lenis body {
   }
 }
 
-/* ───────────────────────── Intro (CSS so it runs from first paint) ─────────────────────────
-   fill-mode "backwards" only holds the start frame during the delay; once finished the
-   animations stop overriding anything, so GSAP's scroll work owns these elements after. */
-/* Transform-only (scale/translate) so the hero type is painted at full size on the first
-   frame — font-variation or opacity intros push LCP back by the length of the animation. */
-@keyframes intro-stretch {
-  from {
-    scale: 1.55 1;
+/* ───────────────────────── Opening sequence (CSS so it runs from first paint) ─────────────
+   One shared clock: every delay below is a token, so the slate, the hero, the HUD and the
+   scrubber stay in sync and phones can run a shorter cut by overriding the tokens only.
+   LCP rule: the name and the poster are painted at final size and full opacity on the first
+   frame. Nothing here fades or clips them — reveals are opaque ink covers (transform-only)
+   or transforms on wrappers. GSAP never targets an element that carries one of these
+   animations (it animates the outer wrappers), so it cannot bake a mid-intro value inline. */
+:root {
+  --in-line: 120ms;
+  --in-line-d: 300ms;
+  --in-bars: 380ms;
+  --in-bars-d: 700ms;
+  --in-name: 450ms;
+  --in-name-d: 620ms;
+  --in-name-step: 38ms;
+  --in-name-zoom: 1800ms;
+  --in-frame: 700ms;
+  --in-frame-d: 800ms;
+  --in-frame-rot: -3deg;
+  --in-flash: 1250ms;
+  --in-osd: 1300ms;
+  --in-osd-d: 600ms;
+  --in-meta: 1700ms;
+  --in-meta-d: 420ms;
+  --in-meta-step: 90ms;
+  --in-blink: 2300ms;
+  --ease-bars: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Phones: same sequence, tighter cut (done by 1.7s), no rotation on the frame. */
+@media (max-width: 640px) {
+  :root {
+    --in-line: 100ms;
+    --in-line-d: 250ms;
+    --in-bars: 300ms;
+    --in-bars-d: 600ms;
+    --in-name: 350ms;
+    --in-name-d: 500ms;
+    --in-name-step: 24ms;
+    --in-name-zoom: 1100ms;
+    --in-frame: 500ms;
+    --in-frame-d: 600ms;
+    --in-frame-rot: 0deg;
+    --in-flash: 950ms;
+    --in-osd: 1000ms;
+    --in-osd-d: 400ms;
+    --in-meta: 1150ms;
+    --in-meta-d: 300ms;
+    --in-meta-step: 60ms;
+    --in-blink: 1500ms;
   }
 }
 
-@keyframes intro-blade {
-  from {
-    transform: scaleY(1);
+/* Repeat visit in the same tab (class set by the inline head script): bars open, nothing else. */
+:root.no-intro {
+  --in-bars: 0ms;
+  --in-bars-d: 500ms;
+}
+
+/* Integer custom property so the slate's frame counter can be animated with steps(). */
+@property --f {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes in-count {
+  to {
+    --f: 23;
   }
+}
+
+@keyframes in-draw {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes in-part-up {
+  to {
+    translate: 0 -50vh;
+  }
+}
+
+@keyframes in-part-down {
+  to {
+    translate: 0 50vh;
+  }
+}
+
+@keyframes in-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Both ends hidden: an interpolated visibility only resolves to hidden at exactly 100%,
+   which a rounded end time can miss. */
+@keyframes in-gone {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Shared by the slate bars, the frame's shutter blades and the per-letter ink covers. */
+@keyframes in-open-y {
   to {
     transform: scaleY(0);
   }
 }
 
-@keyframes intro-fade {
-  from {
-    opacity: 0;
-    translate: 0 18px;
+@keyframes in-open-x {
+  to {
+    transform: scaleX(0);
   }
 }
 
-@keyframes intro-drop {
+@keyframes in-name {
+  from {
+    scale: 1.06;
+  }
+}
+
+@keyframes in-land {
+  from {
+    scale: 1.18;
+    rotate: var(--in-frame-rot);
+  }
+}
+
+@keyframes in-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Roughly 10px outward on every side of the hero frame. */
+@keyframes in-corners {
+  from {
+    scale: 1.06 1.035;
+    opacity: 0;
+  }
+}
+
+@keyframes in-rise {
   from {
     opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes in-drop {
+  from {
+    translate: 0 calc(-1 * var(--hud-h));
+  }
+}
+
+/* Outline layer only (a duplicate, never the LCP candidate), so clipping it is safe. */
+@keyframes in-clip {
+  from {
+    clip-path: inset(100% -0.1em -0.3em);
+  }
+  to {
+    clip-path: inset(-0.3em -0.1em);
+  }
+}
+
+@keyframes in-tick {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes in-blink {
+  0% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes roll-out {
+  to {
     translate: 0 -100%;
   }
 }
 
-.hud {
-  animation: intro-drop 1s var(--ease-out) 0.6s backwards;
+@keyframes roll-in {
+  from {
+    translate: 0 100%;
+  }
 }
 
-.scrubber {
-  animation: intro-fade 1s var(--ease-out) 0.9s backwards;
+/* ── Slate: two ink bars over everything, a REC line, a running frame count ── */
+.leader {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leader {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: block;
+    pointer-events: none;
+    animation: in-gone 1ms linear calc(var(--in-bars) + var(--in-bars-d)) forwards;
+  }
+
+  .leader__bar {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 50.5%;
+    background: var(--ink);
+    animation: in-open-y var(--in-bars-d) var(--ease-bars) var(--in-bars) forwards;
+  }
+
+  .leader__bar--top {
+    inset-block-start: 0;
+    transform-origin: top;
+  }
+
+  .leader__bar--bottom {
+    inset-block-end: 0;
+    transform-origin: bottom;
+  }
+
+  /* Two stacked 1px lines read as one while it draws, then each rides its bar's edge. */
+  .leader__line {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(50% - 0.5px);
+    block-size: 1px;
+    background: var(--rec);
+    transform-origin: left center;
+    animation:
+      in-draw var(--in-line-d) var(--ease-out) var(--in-line) backwards,
+      in-part-up var(--in-bars-d) var(--ease-bars) var(--in-bars) forwards,
+      in-fade-out 150ms linear calc(var(--in-bars) + var(--in-bars-d) - 150ms) forwards;
+  }
+
+  :root[dir='rtl'] .leader__line {
+    transform-origin: right center;
+  }
+
+  .leader__line--bottom {
+    animation-name: in-draw, in-part-down, in-fade-out;
+  }
+
+  .leader__label {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(50% + 0.9rem);
+    display: flex;
+    justify-content: center;
+    gap: 1.25em;
+    color: var(--bone-2);
+    direction: ltr;
+    animation:
+      in-part-up var(--in-bars-d) var(--ease-bars) var(--in-bars) forwards,
+      in-fade-out 150ms linear calc(var(--in-bars) + var(--in-bars-d) - 150ms) forwards;
+  }
+
+  .leader__tc::after {
+    counter-reset: f var(--f);
+    content: '00:00:00:' counter(f, decimal-leading-zero);
+    animation: in-count 1000ms steps(23, end) forwards;
+  }
+
+  :root.no-intro .leader__line,
+  :root.no-intro .leader__label {
+    display: none;
+  }
+
+  /* ── HUD and scrubber assemble with the frame's OSD ── */
+  :root:not(.no-intro) :is(.hud__brand, .hud__status, .hud__tc, .hud__end--live) {
+    animation: in-drop 500ms var(--ease-out) calc(var(--in-osd) + var(--n, 0) * 70ms) backwards;
+  }
+
+  :root:not(.no-intro) .scrubber__track {
+    animation: in-draw 600ms var(--ease-out) var(--in-osd) backwards;
+  }
+
+  :root:not(.no-intro) .scrubber__tick {
+    transform-origin: center bottom;
+    animation: in-tick 320ms var(--ease-out) calc(var(--in-osd) + 600ms + var(--i, 0) * 40ms) backwards;
+  }
+
+  /* One deliberate blink closes the sequence, then the dot settles into its loop. */
+  :root:not(.no-intro) :is(.hud-mon, .hero) .rec-dot {
+    animation:
+      in-blink 200ms steps(1, end) var(--in-blink) 1,
+      rec 1.6s steps(1, end) calc(var(--in-blink) + 200ms) infinite;
+  }
+
+  /* ── Slot roll: the HUD shot label changes like a counter wheel (built in hud.ts) ── */
+  .roll {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+    vertical-align: bottom;
+    white-space: pre;
+  }
+
+  .roll__out,
+  .roll__in {
+    display: block;
+    animation: roll-out 320ms var(--ease-cut) calc(var(--i, 0) * 24ms) both;
+  }
+
+  .roll__out {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  .roll__in {
+    animation-name: roll-in;
+  }
 }

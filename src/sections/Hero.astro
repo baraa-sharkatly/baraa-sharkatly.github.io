@@ -7,62 +7,107 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = ui[lang];
+const rtl = t.dir === 'rtl';
+
+// The name is split at build time so the intro can reveal it unit by unit without JS.
+// Latin splits per letter; Arabic letters must stay joined, so RTL splits per word.
+// Row B counts down so its reveal runs against row A's.
+const keys = ['a', 'b'] as const;
+const rows = t.nameRows.map((row, r) => {
+  const units = rtl ? row.split(' ') : Array.from(row);
+  return units.map((text, n) => ({ text, i: r === 1 ? units.length - 1 - n : n }));
+});
 ---
 
 <section id="top" class="hero" data-section="top" aria-labelledby="hero-title">
   <div class="hero__stage" data-hero-stage>
-    <h1 id="hero-title" class="hero__name">
+    <!-- Back layer: solid type behind the frame. This is the text LCP candidate. -->
+    <h1 id="hero-title" class="hero__name hero__name--back">
       <span class="sr-only">{t.name} — {t.role}</span>
-      <span class="hero__row hero__row--a" aria-hidden="true" data-hero-row>{t.nameRows[0]}</span>
-      <span class="hero__row hero__row--b" aria-hidden="true" data-hero-row>{t.nameRows[1]}</span>
+      {
+        rows.map((row, r) => (
+          <span class={`hero__row hero__row--${keys[r]}`} aria-hidden="true" data-hero-row={keys[r]}>
+            {row.map((u, n) => (
+              <Fragment>
+                {n > 0 && rtl ? ' ' : ''}
+                <span class="hero__ch" style={`--i:${u.i}`} data-hero-ch><span class="hero__gl">{u.text}</span></span>
+              </Fragment>
+            ))}
+          </span>
+        ))
+      }
     </h1>
 
     <div class="hero__frame-wrap" data-hero-tilt>
-      <div class="hero__frame frame" data-hero-frame>
-        <picture>
-          <source type="image/avif" srcset={`${mediaUrl('showreel', 'poster-400.avif')} 400w, ${mediaUrl('showreel', 'poster-720.avif')} 720w`} sizes="(max-width: 640px) 60vw, 420px" />
-          <img
-            src={mediaUrl('showreel', 'poster-720.webp')}
-            srcset={`${mediaUrl('showreel', 'poster-400.webp')} 400w, ${mediaUrl('showreel', 'poster-720.webp')} 720w`}
-            sizes="(max-width: 640px) 60vw, 420px"
-            width="720"
-            height="1280"
-            alt=""
-            fetchpriority="high"
-            decoding="sync"
-          />
-        </picture>
-        <video
-          data-hero-video
-          muted
-          loop
-          playsinline
-          preload="none"
-          disablepictureinpicture
-          aria-hidden="true"
-          tabindex="-1"
-          data-src={mediaUrl('showreel', 'reel.mp4')}></video>
-        <span class="corners" aria-hidden="true"></span>
-        <div class="hero__osd mono" aria-hidden="true">
-          <span class="hero__osd-top"><span class="rec-dot"></span> {t.hero.reel}</span>
-          <span class="hero__osd-tc" data-hero-tc>00:00:00:00</span>
-          <span class="hero__osd-bottom">9:16 · 1080×1920</span>
+      <div class="hero__frame-land">
+        <div class="hero__frame frame" data-hero-frame>
+          <picture>
+            <source type="image/avif" srcset={mediaUrl('showreel', 'poster-720.avif')} />
+            <img
+              src={mediaUrl('showreel', 'poster-720.webp')}
+              width="720"
+              height="1280"
+              alt=""
+              fetchpriority="high"
+              decoding="sync"
+            />
+          </picture>
+          <video
+            data-hero-video
+            muted
+            loop
+            playsinline
+            preload="none"
+            disablepictureinpicture
+            aria-hidden="true"
+            tabindex="-1"
+            data-src={mediaUrl('showreel', 'reel.mp4')}></video>
+          <div class="hero__chrome" data-hero-chrome>
+            <span class="corners" aria-hidden="true"></span>
+            <div class="hero__osd mono" aria-hidden="true">
+              <span class="hero__osd-top"><span class="rec-dot"></span> {t.hero.reel}</span>
+              <span class="hero__osd-tc" data-hero-tc>00:00:00:00</span>
+              <span class="hero__osd-bottom">9:16 · 1080×1920</span>
+            </div>
+            <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" aria-label={t.hero.playReel} data-label-play={t.hero.playReel} data-label-pause={t.hero.pauseReel}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-play"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"></path></svg>
+            </button>
+          </div>
+          <span class="hero__flash" aria-hidden="true"></span>
         </div>
-        <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" aria-label={t.hero.playReel} data-label-play={t.hero.playReel} data-label-pause={t.hero.pauseReel}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-play"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"></path></svg>
-        </button>
       </div>
     </div>
 
-    <div class="hero__meta" data-hero-fade>
-      <p class="hero__role">{t.role}</p>
-      <p class="hero__tagline">{t.hero.tagline}</p>
+    <!-- Front layer: the same rows again, above the frame, so letters crossing it stay readable. -->
+    <div class="hero__name hero__name--front" aria-hidden="true">
+      {
+        rows.map((row, r) => (
+          <span class={`hero__row hero__row--${keys[r]}`} data-hero-row={keys[r]} data-hero-front>
+            {row.map((u, n) => (
+              <Fragment>
+                {n > 0 && rtl ? ' ' : ''}
+                <span class="hero__ch" style={`--i:${u.i}`} data-hero-ch><span class="hero__gl">{u.text}</span></span>
+              </Fragment>
+            ))}
+          </span>
+        ))
+      }
     </div>
 
+    <!-- End of the dolly: the reel dims, letterbox bars close to 2.39:1, the statement's first line subtitles it. -->
+    <span class="hero__dim" aria-hidden="true" data-hero-dim></span>
+    <span class="hero__lb hero__lb--top" aria-hidden="true" data-hero-lb></span>
+    <span class="hero__lb hero__lb--bottom" aria-hidden="true" data-hero-lb></span>
+    <p class="hero__sub" aria-hidden="true" data-hero-sub><span data-hero-sub-text>{t.statement.lines[0]}</span></p>
+
+    <div class="hero__meta" data-hero-fade>
+      <p class="hero__role wipe" style="--n:0">{t.role}</p>
+      <p class="hero__tagline wipe" style="--n:1">{t.hero.tagline}</p>
+    </div>
 
     <a class="hero__cue mono" href="#statement" data-hero-fade>
-      <span>{t.hero.cue}</span>
+      <span class="wipe" style="--n:2">{t.hero.cue}</span>
       <span class="hero__cue-line" aria-hidden="true"></span>
     </a>
   </div>
@@ -71,6 +116,15 @@ const t = ui[lang];
 <style>
   .hero {
     position: relative;
+    /* Height of one letterbox bar when the stage is cropped to 2.39:1. */
+    --lb: max(0px, calc((max(100svh, 34rem) - 100vw / 2.39) / 2));
+  }
+
+  /* Set by hero.ts once the dolly exists. By the end of the pin the bottom of the stage is
+     a closed ink bar, so the statement can start inside it instead of after a black gap.
+     Capped at the scroll length of the letterbox beat (20% of the 120% pin). */
+  .hero.has-dolly {
+    margin-block-end: calc(-1 * min(var(--lb), 24svh));
   }
 
   .hero__stage {
@@ -88,10 +142,20 @@ const t = ui[lang];
     inset: 0;
     pointer-events: none;
     font-family: var(--font-display);
+    /* Explicit, so the em-based tracking below resolves to the same length on the <h1>
+       and on the front layer's <div> — otherwise the two copies drift apart per letter. */
+    font-size: 2rem;
     font-weight: 800;
     text-transform: uppercase;
     line-height: 0.8;
     letter-spacing: -0.035em;
+  }
+
+  /* Above the frame (z 2). Outline only, so the reel shows through the letters. */
+  .hero__name--front {
+    z-index: 3;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--bone);
   }
 
   .hero__row {
@@ -111,14 +175,26 @@ const t = ui[lang];
   .hero__row--b {
     inset-block-end: 10vh;
     inset-inline-end: var(--gutter);
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--bone);
+  }
+
+  .hero__ch,
+  .hero__gl {
+    position: relative;
+    display: inline-block;
   }
 
   :root[dir='rtl'] .hero__name {
     text-transform: none;
     letter-spacing: 0;
     line-height: 1.1;
+  }
+
+  /* Alexandria's outlines draw every glyph-overlap loop when stroked, so Arabic gets a
+     translucent fill instead: a ghost of the word over the reel, solid where it leaves it. */
+  :root[dir='rtl'] .hero__name--front {
+    color: var(--bone);
+    -webkit-text-stroke: 0;
+    opacity: 0.42;
   }
 
   :root[dir='rtl'] .hero__row {
@@ -133,6 +209,8 @@ const t = ui[lang];
     inset-block-end: 6vh;
   }
 
+  /* Three nested boxes, one job each: wrap = GSAP pointer tilt, land = CSS intro,
+     frame = GSAP scroll scale. Nothing is ever animated by both systems. */
   .hero__frame-wrap {
     position: relative;
     z-index: 2;
@@ -151,41 +229,49 @@ const t = ui[lang];
     will-change: transform;
   }
 
+  .hero__chrome {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
   .hero__osd {
     position: absolute;
     inset: 22px;
-    z-index: 3;
     display: grid;
+    grid-template-columns: 1fr auto;
     grid-template-rows: auto 1fr auto;
-    pointer-events: none;
+    column-gap: 0.75rem;
     color: #fff;
-    font-size: 0.62rem;
+    font-size: 0.72rem;
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
     direction: ltr;
   }
 
   .hero__osd-top {
+    grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    min-inline-size: 0;
   }
 
   .hero__osd-tc {
-    justify-self: end;
-    align-self: start;
-    grid-row: 1;
+    grid-area: 1 / 2;
   }
 
   .hero__osd-bottom {
-    grid-row: 3;
+    grid-area: 3 / 1;
     opacity: 0.8;
   }
 
+  /* Physical corner on purpose: the OSD is always LTR, so in Arabic an inline-end toggle
+     would land on top of the bottom spec line. */
   .hero__toggle {
     position: absolute;
-    inset-block-end: 14px;
-    inset-inline-end: 14px;
-    z-index: 4;
+    bottom: 14px;
+    right: 14px;
     display: grid;
     place-items: center;
     inline-size: 2.75rem;
@@ -194,6 +280,7 @@ const t = ui[lang];
     background: rgb(10 10 11 / 0.55);
     border: 1px solid rgb(255 255 255 / 0.25);
     color: #fff;
+    pointer-events: auto;
     backdrop-filter: blur(6px);
     transition: background-color 0.3s;
   }
@@ -213,6 +300,76 @@ const t = ui[lang];
 
   .hero__toggle[aria-pressed='true'] .icon-pause {
     display: block;
+  }
+
+  .hero__flash {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: var(--rec);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ── Scroll-only pieces: invisible until hero.ts drives them ── */
+  .hero__dim {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hero__lb {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 4;
+    block-size: var(--lb);
+    background: var(--ink);
+    transform: scaleY(0);
+    pointer-events: none;
+  }
+
+  .hero__lb--top {
+    inset-block-start: 0;
+    transform-origin: top;
+  }
+
+  .hero__lb--bottom {
+    inset-block-end: 0;
+    transform-origin: bottom;
+  }
+
+  .hero__sub {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    z-index: 5;
+    padding-inline: var(--gutter);
+    text-align: center;
+    text-wrap: balance;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1rem + 3vw, 4rem);
+    font-weight: 700;
+    font-stretch: 78%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 0.6);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .hero__sub span {
+    display: inline-block;
+  }
+
+  :root[dir='rtl'] .hero__sub {
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
   }
 
   .hero__meta {
@@ -260,6 +417,10 @@ const t = ui[lang];
     animation: cue 2.2s var(--ease-cut) infinite;
   }
 
+  .wipe {
+    position: relative;
+  }
+
   @keyframes cue {
     0% {
       transform: scaleY(0);
@@ -294,7 +455,7 @@ const t = ui[lang];
 
   @media (max-width: 640px) {
     .hero__row {
-      font-size: 23vw;
+      font-size: 21.5vw;
     }
     :root[dir='rtl'] .hero__row {
       font-size: 21vw;
@@ -305,70 +466,128 @@ const t = ui[lang];
     .hero__frame {
       block-size: min(56svh, 30rem);
     }
+    .hero__osd {
+      inset: 16px;
+    }
     .hero__meta {
-      inset-block-start: calc(var(--hud-h) + 3vh + 23vw * 0.82);
+      inset-block-start: calc(var(--hud-h) + 3vh + 21.5vw * 0.82);
       inset-inline-start: var(--gutter);
     }
     .hero__role {
       font-size: 0.85rem;
       max-inline-size: 9rem;
     }
+    /* Arabic sits lower in its line box (the dot under the ba), so the role starts lower
+       and runs wider to stay at two lines above the frame. */
+    :root[dir='rtl'] .hero__meta {
+      inset-block-start: calc(var(--hud-h) + 1vh + 21vw * 1.24);
+    }
+    :root[dir='rtl'] .hero__role {
+      max-inline-size: 12rem;
+    }
     .hero__frame-wrap {
       translate: 0 3vh;
     }
   }
 
-  /* Intro: the name settles from ultra-wide to condensed, the shutter opens. */
-  .hero__row {
-    animation: intro-stretch 1.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
+  /* ── Opening sequence (clock and keyframes live in global.css) ──
+     Skipped entirely for reduced motion and on repeat visits (html.no-intro): without these
+     rules there are no covers, blades or flash at all, and everything sits in its final state. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* The whole name eases back a touch while its letters are uncovered. */
+    :root:not(.no-intro) .hero__name {
+      animation: in-name var(--in-name-zoom) cubic-bezier(0.22, 1, 0.36, 1) var(--in-name) backwards;
+    }
 
-  .hero__row--a {
-    transform-origin: left center;
-  }
+    /* Back layer: each letter is painted from frame one and hidden by an opaque ink cover
+       that lifts off — the text itself is never faded or clipped (keeps LCP at first paint). */
+    :root:not(.no-intro) .hero__name--back .hero__ch::after {
+      content: '';
+      position: absolute;
+      inset: -0.14em -0.03em;
+      background: var(--ink);
+      transform-origin: top;
+      animation: in-open-y var(--in-name-d) var(--ease-out) calc(var(--in-name) + var(--i) * var(--in-name-step)) both;
+    }
 
-  .hero__row--b {
-    transform-origin: right center;
-    animation-delay: 0.08s;
-  }
+    :root:not(.no-intro)[dir='rtl'] .hero__name--back .hero__ch::after {
+      inset-block: -0.3em;
+    }
 
-  :root[dir='rtl'] .hero__row--a {
-    transform-origin: right center;
-  }
+    /* Front layer: a cover would black out the frame behind it, so the duplicate glyphs
+       are clipped on the same clock instead. */
+    :root:not(.no-intro) .hero__name--front .hero__gl {
+      animation: in-clip var(--in-name-d) var(--ease-out) calc(var(--in-name) + var(--i) * var(--in-name-step)) backwards;
+    }
 
-  :root[dir='rtl'] .hero__row--b {
-    transform-origin: left center;
-  }
+    :root:not(.no-intro) .hero__frame-land {
+      animation: in-land var(--in-frame-d) var(--ease-out) var(--in-frame) backwards;
+    }
 
-  /* Shutter: two blades part to reveal the frame. Transform-only, so the poster underneath
-     is painted full-size on the first frame and stays the LCP image. */
-  .hero__frame::before,
-  .hero__frame::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    z-index: 5;
-    block-size: 50.5%;
-    background: var(--ink);
-    pointer-events: none;
-    animation: intro-blade 1.15s cubic-bezier(0.77, 0, 0.18, 1) 0.15s both;
-  }
+    /* Shutter: two blades part to reveal the frame. Transform-only, so the poster underneath
+       is painted full-size on the first frame and stays the LCP image. */
+    :root:not(.no-intro) .hero__frame::before,
+    :root:not(.no-intro) .hero__frame::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      z-index: 5;
+      block-size: 50.5%;
+      background: var(--ink);
+      pointer-events: none;
+      animation: in-open-y 550ms cubic-bezier(0.77, 0, 0.18, 1) var(--in-frame) both;
+    }
 
-  .hero__frame::before {
-    inset-block-start: 0;
-    transform-origin: top;
-  }
+    .hero__frame::before {
+      inset-block-start: 0;
+      transform-origin: top;
+    }
 
-  .hero__frame::after {
-    inset-block-end: 0;
-    transform-origin: bottom;
-  }
+    .hero__frame::after {
+      inset-block-end: 0;
+      transform-origin: bottom;
+    }
 
-  [data-hero-fade] {
-    animation: intro-fade 1s cubic-bezier(0.16, 1, 0.3, 1) 0.75s backwards;
-  }
+    /* Flash-frame cut: two frames of red as the shutter clears. */
+    :root:not(.no-intro) .hero__flash {
+      animation: in-flash 80ms steps(2, end) var(--in-flash);
+    }
 
-  .hero__cue {
-    animation-delay: 0.85s;
+    :root:not(.no-intro) .corners {
+      animation: in-corners var(--in-osd-d) var(--ease-out) var(--in-osd) backwards;
+    }
+
+    :root:not(.no-intro) .hero__osd > *,
+    :root:not(.no-intro) .hero__toggle {
+      animation: in-rise var(--in-osd-d) var(--ease-out) calc(var(--in-osd) + 70ms) backwards;
+    }
+
+    :root:not(.no-intro) .hero__osd-tc {
+      animation-delay: calc(var(--in-osd) + 140ms);
+    }
+
+    :root:not(.no-intro) .hero__osd-bottom,
+    :root:not(.no-intro) .hero__toggle {
+      animation-delay: calc(var(--in-osd) + 210ms);
+    }
+
+    /* Role, tagline and cue: ink wipes, same LCP-safe idea as the letters. */
+    :root:not(.no-intro) .wipe::after {
+      content: '';
+      position: absolute;
+      inset: -0.15em -0.3em;
+      background: var(--ink);
+      transform-origin: right center;
+      animation: in-open-x var(--in-meta-d) var(--ease-cut) calc(var(--in-meta) + var(--n) * var(--in-meta-step)) both;
+    }
+
+    :root:not(.no-intro)[dir='rtl'] .wipe::after {
+      transform-origin: left center;
+    }
+
+    :root:not(.no-intro) .hero__cue-line {
+      animation-delay: calc(var(--in-meta) + var(--in-meta-d));
+      animation-fill-mode: backwards;
+    }
   }
 </style>

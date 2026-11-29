@@ -28,6 +28,9 @@ const info = featured.map((v) => ({
   </div>
 
   <div class="featured__stage" data-z-stage data-lazy-manual>
+    <div class="featured__numerals" aria-hidden="true">
+      {featured.map((_, i) => <span class="z-num" data-z-num>{String(i + 1).padStart(2, '0')}</span>)}
+    </div>
     <ol class="featured__space" data-z-space>
       {
         featured.map((v, i) => (
@@ -40,9 +43,10 @@ const info = featured.map((v) => ({
               aria-label={`${t.featured.watch}: ${v.title[lang]} — ${v.client[lang]}`}
             >
               <span class="frame z-item__frame" style={`background:${v.color}`}>
-                <Poster id={v.id} sizes="(max-width: 640px) 70vw, 420px" />
+                <Poster id={v.id} sizes="(max-width: 900px) 70vw, 420px" />
                 <video data-preview muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src={mediaUrl(v.id, 'preview.mp4')} />
                 <span class="corners" aria-hidden="true" />
+                <span class="z-item__scrub" data-z-scrub aria-hidden="true" />
               </span>
             </button>
             <div class="z-item__caption">
@@ -58,7 +62,10 @@ const info = featured.map((v) => ({
     </ol>
 
     <div class="featured__info" data-z-info aria-hidden="true">
-      <span class="featured__count mono"><span data-z-no>01</span> / {total} · <span data-z-dur>{info[0].duration}</span></span>
+      <span class="featured__count mono">
+        <span><span class="featured__count-no" data-z-no>01</span> / {total} · <span data-z-dur>{info[0].duration}</span></span>
+        <span class="featured__readout featured__readout--inline" dir="ltr" aria-hidden="true" data-z-readout>FOCUS · f/1.8</span>
+      </span>
       <p class="featured__title" data-z-title>{info[0].title}</p>
       <p class="featured__client" data-z-client>{info[0].client}</p>
       <ul class="featured__tags mono" data-z-tags>
@@ -70,9 +77,13 @@ const info = featured.map((v) => ({
       </button>
     </div>
 
-    <div class="featured__depth mono" aria-hidden="true">
-      <span>Z</span>
-      <span class="featured__depth-bar"><span data-z-progress></span></span>
+    <div class="featured__depth mono" data-z-depth aria-hidden="true">
+      <span class="featured__depth-z">Z</span>
+      <span class="featured__depth-bar">
+        <span class="featured__depth-fill" data-z-progress></span>
+        {featured.map(() => <i class="featured__tick" data-z-tick />)}
+      </span>
+      <span class="featured__readout" dir="ltr" aria-hidden="true" data-z-readout>FOCUS · f/1.8 · 01/{total}</span>
     </div>
   </div>
   <script type="application/json" data-z-data set:html={JSON.stringify(info)} />
@@ -138,20 +149,27 @@ const info = featured.map((v) => ({
   }
 
   .featured__info,
-  .featured__depth {
+  .featured__depth,
+  .featured__numerals,
+  .z-item__scrub {
     display: none;
   }
 
   /* ── 3D tracking shot ── */
   .featured.is-3d .featured__stage {
+    /* Focal frame height: a frame on the focal plane (z = 0) renders at exactly this size. */
+    --fh: min(72svh, 60rem, 62vw);
+    --lift: 0svh;
     position: relative;
     block-size: 100svh;
     overflow: clip;
     perspective: 900px;
-    perspective-origin: 50% 50%;
+    /* Vanishing point sits above centre so the queue of far frames recedes up and away from the info cell. */
+    perspective-origin: 50% 31%;
   }
 
-  .featured.is-3d .featured__space {
+  .featured.is-3d .featured__space,
+  .featured.is-3d .featured__numerals {
     position: absolute;
     inset: 0;
     display: block;
@@ -159,14 +177,18 @@ const info = featured.map((v) => ({
     transform-style: preserve-3d;
   }
 
+  .featured.is-3d .featured__numerals {
+    pointer-events: none;
+  }
+
   .featured.is-3d .z-item {
     position: absolute;
     inset-block-start: 50%;
     left: 50%;
-    block-size: min(64svh, 44rem);
+    block-size: var(--fh);
     aspect-ratio: 9 / 16;
-    margin-block-start: calc(min(64svh, 44rem) / -2);
-    margin-left: calc(min(64svh, 44rem) * 9 / 16 / -2);
+    margin-block-start: calc(var(--fh) / -2 - var(--lift));
+    margin-left: calc(var(--fh) * 9 / 16 / -2);
     will-change: transform, opacity;
     visibility: hidden;
   }
@@ -184,38 +206,91 @@ const info = featured.map((v) => ({
     display: none;
   }
 
-  .featured.is-3d .featured__info {
+  /* Focus peaking: viewfinder corners flash REC red as the frame lands on the focal plane. */
+  .featured.is-3d .z-item.is-peak .corners {
+    --c: #ff3d2e;
+  }
+
+  /* Hover-scrub progress line */
+  .featured.is-3d .z-item__scrub {
+    display: block;
     position: absolute;
-    inset-block-end: 16vh;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 3;
+    block-size: 2px;
+    background: #ff3d2e;
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .featured.is-3d .z-item.is-scrub .z-item__scrub {
+    opacity: 1;
+  }
+
+  /* Giant outlined index numerals, hung behind each frame */
+  .featured.is-3d .z-num {
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    margin-block-start: calc(var(--lift) * -1);
+    font-family: 'Archivo Variable', 'Arial Narrow', system-ui, sans-serif;
+    font-size: 76vh;
+    font-weight: 800;
+    font-stretch: 62%;
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    direction: ltr;
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(255 255 255 / 0.3);
+    will-change: transform, opacity;
+    visibility: hidden;
+    user-select: none;
+  }
+
+  /* Info: one fixed cell, anchored bottom / inline-start. Rows are reserved so no baseline moves. */
+  .featured.is-3d .featured__info {
+    --tfs: clamp(2.2rem, 1.2rem + 3.6vw, 5.5rem);
+    --tlh: 0.92;
+    position: absolute;
+    inset-block-end: 12vh;
+    inset-inline-start: var(--gutter);
     z-index: 5;
     display: grid;
+    grid-template-rows: auto minmax(calc(var(--tfs) * var(--tlh) * 2), auto) auto auto auto;
     gap: 0.6rem;
-    inline-size: min(30rem, 34vw);
+    inline-size: min(30rem, 30vw);
     transition: none;
   }
 
-  .featured.is-3d .featured__info.on-left {
-    left: var(--gutter);
-  }
-
-  .featured.is-3d .featured__info.on-right {
-    right: var(--gutter);
+  :root[dir='rtl'] .featured.is-3d .featured__info {
+    --tlh: 1.2;
   }
 
   .featured__count {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-end: 0.6rem;
+    border-block-end: 1px solid var(--line-strong);
     color: var(--bone-2);
   }
 
-  .featured__count span:first-child {
+  .featured__count-no {
     color: var(--rec);
   }
 
   .featured__title {
+    align-self: end;
     font-family: var(--font-display);
-    font-size: clamp(2.2rem, 1.2rem + 3.6vw, 5.5rem);
+    font-size: var(--tfs, clamp(2.2rem, 1.2rem + 3.6vw, 5.5rem));
     font-weight: 800;
     font-stretch: 68%;
-    line-height: 0.92;
+    line-height: var(--tlh, 0.92);
     letter-spacing: -0.02em;
     text-transform: uppercase;
   }
@@ -223,23 +298,28 @@ const info = featured.map((v) => ({
   :root[dir='rtl'] .featured__title {
     text-transform: none;
     letter-spacing: 0;
-    line-height: 1.2;
     font-weight: 700;
   }
 
   .featured__client {
     font-size: var(--step-1);
     color: var(--bone-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .featured__tags {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.4rem;
     margin-block: 0.4rem 0.8rem;
+    overflow: hidden;
+    white-space: nowrap;
   }
 
   .featured__tags :global(li) {
+    flex: none;
     padding: 0.3rem 0.6rem;
     border: 1px solid var(--line-strong);
     border-radius: 999px;
@@ -256,25 +336,35 @@ const info = featured.map((v) => ({
     justify-self: start;
   }
 
+  /* Z depth ruler: six ticks (one per film), focus readout alongside */
   .featured.is-3d .featured__depth {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: calc(var(--gutter) + 0.25rem);
+    z-index: 5;
     translate: 0 -50%;
     display: grid;
+    grid-template-columns: auto auto;
+    align-items: start;
     justify-items: center;
-    gap: 0.6rem;
+    gap: 0.6rem 1.1rem;
     color: var(--mute);
   }
 
+  .featured__depth-z {
+    grid-column: 2;
+  }
+
   .featured__depth-bar {
+    grid-column: 2;
+    grid-row: 2;
     position: relative;
     inline-size: 1px;
     block-size: 30vh;
     background: var(--line-strong);
   }
 
-  .featured__depth-bar span {
+  .featured__depth-fill {
     position: absolute;
     inset: 0;
     background: var(--rec);
@@ -282,28 +372,112 @@ const info = featured.map((v) => ({
     transform: scaleY(0);
   }
 
+  .featured__tick {
+    position: absolute;
+    inset-inline-end: 0;
+    inline-size: 12px;
+    block-size: 1px;
+    background: var(--bone-2);
+    transform: scaleX(0.42);
+    transform-origin: right center;
+    transition:
+      transform 0.3s var(--ease-out),
+      background-color 0.3s var(--ease-out);
+  }
+
+  :root[dir='rtl'] .featured__tick {
+    transform-origin: left center;
+  }
+
+  .featured__tick.is-on {
+    background: #ff3d2e;
+    transform: scaleX(1);
+  }
+
+  .featured__readout {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: var(--bone-2);
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+  }
+
+  .featured__depth.is-focus .featured__readout,
+  .featured__info.is-focus .featured__readout {
+    opacity: 1;
+  }
+
+  .featured__readout.is-tick {
+    animation: readout-tick 0.36s steps(9, end) both;
+  }
+
+  .featured__readout--inline {
+    display: none;
+    writing-mode: horizontal-tb;
+  }
+
+  .featured__readout--inline.is-tick {
+    animation-name: readout-tick-x;
+  }
+
+  @keyframes readout-tick {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes readout-tick-x {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* Depth of field: desktop only, and only ever on the two nearest far frames (class set from JS). */
+  @media (min-width: 901px) {
+    .featured.is-3d .z-item.is-far {
+      filter: blur(calc(var(--far, 0) * 6px));
+    }
+  }
+
   @media (max-width: 900px) {
-    .featured.is-3d .z-item {
-      block-size: min(54svh, 34rem);
-      margin-block-start: calc(min(54svh, 34rem) / -2 - 8svh);
-      margin-left: calc(min(54svh, 34rem) * 9 / 16 / -2);
+    .featured.is-3d .featured__stage {
+      --fh: min(56svh, 36rem, 118vw);
+      --lift: 9svh;
+      perspective-origin: 50% 41%;
+    }
+    .featured.is-3d .z-num {
+      font-size: 84vh;
     }
     .featured.is-3d .featured__info {
+      --tfs: clamp(1.7rem, 7.4vw, 2.5rem);
       inset-block-end: 4.5rem;
       inset-inline: var(--gutter);
-      left: var(--gutter) !important;
-      right: var(--gutter) !important;
       inline-size: auto;
       gap: 0.35rem;
     }
-    .featured__title {
-      font-size: clamp(1.8rem, 8vw, 2.6rem);
+    .featured__count {
+      padding-block-end: 0.4rem;
+    }
+    .featured__readout--inline {
+      display: inline;
     }
     .featured__tags {
       display: none;
     }
     .featured__client {
       font-size: var(--step-0);
+      margin-block-end: 0.3rem;
     }
     .featured.is-3d .featured__depth {
       display: none;

@@ -12,12 +12,26 @@ const otherLang = lang === 'en' ? 'ar' : 'en';
 ---
 
 <header class="hud" data-hud data-moves={JSON.stringify(t.shots.map((s) => s.move))}>
-  <a class="hud__brand" href="#top" aria-label={t.name}>
+  <a class="hud__brand" href="#top" aria-label={t.name} style="--n:0">
     <span class="hud__mark" aria-hidden="true"><span></span></span>
     <span class="hud__name">{t.name}</span>
   </a>
 
-  <div class="hud__status mono" aria-hidden="true">
+  <div class="hud__end hud__end--live" style="--n:2">
+    <a class="hud__lang" href={other} hreflang={otherLang} lang={otherLang}>{t.langSwitch}</a>
+    <a class="pill pill--rec hud__talk" href="#contact" data-magnetic>{t.talk}</a>
+  </div>
+</header>
+
+<!--
+  Monitor readouts (REC status, timecode) live in their own fixed layer. A fixed header is
+  always a stacking context, so mix-blend-mode on its children could only blend with the
+  header itself; this layer blends with the page, which keeps the readouts legible over
+  anything that scrolls under them. The hidden twins of the language link and the CTA
+  reserve the same space as the real ones, so the timecode sits exactly beside them.
+-->
+<div class="hud-mon" aria-hidden="true">
+  <div class="hud__status mono" style="--n:1">
     <span class="rec-dot"></span>
     <span>{t.rec}</span>
     <span class="hud__sep"></span>
@@ -25,11 +39,11 @@ const otherLang = lang === 'en' ? 'ar' : 'en';
   </div>
 
   <div class="hud__end">
-    <span class="hud__tc mono" aria-hidden="true" data-hud-tc>00:00:00:00</span>
-    <a class="hud__lang" href={other} hreflang={otherLang} lang={otherLang} aria-label={t.langSwitchLabel}>{t.langSwitch}</a>
-    <a class="pill pill--rec hud__talk" href="#contact" data-magnetic>{t.talk}</a>
+    <span class="hud__tc mono" data-hud-tc style="--n:2">00:00:00:00</span>
+    <span class="hud__lang hud__twin" lang={otherLang}>{t.langSwitch}</span>
+    <span class="pill pill--rec hud__talk hud__twin">{t.talk}</span>
   </div>
-</header>
+</div>
 
 <style>
   .hud {
@@ -86,7 +100,36 @@ const otherLang = lang === 'en' ? 'ar' : 'en';
     background: var(--rec);
   }
 
+  .hud__end--live {
+    grid-column: 3;
+  }
+
+  .hud-mon {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 101;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    block-size: var(--hud-h);
+    padding-inline: calc(var(--gutter) + 0.25rem);
+    padding-block-start: env(safe-area-inset-top);
+    pointer-events: none;
+    mix-blend-mode: difference;
+  }
+
+  .hud-mon .hud__end {
+    grid-column: 3;
+  }
+
+  .hud__twin {
+    visibility: hidden;
+  }
+
   .hud__status {
+    grid-column: 2;
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
@@ -137,8 +180,10 @@ const otherLang = lang === 'en' ? 'ar' : 'en';
     .hud {
       grid-template-columns: 1fr auto;
     }
-    .hud__status,
-    .hud__tc {
+    .hud__end--live {
+      grid-column: 2;
+    }
+    .hud-mon {
       display: none;
     }
     .hud__talk {

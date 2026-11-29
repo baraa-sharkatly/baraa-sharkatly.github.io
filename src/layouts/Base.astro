@@ -65,18 +65,30 @@ const jsonLd = {
       rel="preload"
       as="image"
       type="image/avif"
-      imagesrcset={`${mediaUrl('showreel', 'poster-400.avif')} 400w, ${mediaUrl('showreel', 'poster-720.avif')} 720w`}
-      imagesizes="(max-width: 640px) 60vw, 420px"
+      href={mediaUrl('showreel', 'poster-720.avif')}
       fetchpriority="high"
     />
 
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Full opening sequence once per tab; later loads only open the bars (html.no-intro).
+      try {
+        if (sessionStorage.getItem('intro')) document.documentElement.classList.add('no-intro');
+        else sessionStorage.setItem('intro', '1');
+      } catch (e) {}
     </script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body data-runtime={Math.round(totalRuntime)}>
     <a class="skip-link" href="#work">{t.skip}</a>
+    <!-- Film leader: pure CSS (global.css), hidden for reduced motion, gone after ~1s. -->
+    <div class="leader" aria-hidden="true">
+      <span class="leader__bar leader__bar--top"></span>
+      <span class="leader__bar leader__bar--bottom"></span>
+      <span class="leader__line"></span>
+      <span class="leader__line leader__line--bottom"></span>
+      <span class="leader__label mono"><span>{t.hero.slate}</span><span class="leader__tc"></span></span>
+    </div>
     <Hud lang={lang} />
     <main id="main">
       <slot />

@@ -12,6 +12,7 @@ const values: Record<string, number> = {
   brands: campaigns.length,
   runtime: Math.round(totalRuntime / 60),
 };
+const reel = Array.from({ length: 10 }, (_, i) => i);
 ---
 
 <section id="statement" class="statement section" data-section="statement" aria-labelledby="statement-title">
@@ -24,9 +25,25 @@ const values: Record<string, number> = {
     {
       t.statement.stats.map((s) => (
         <div class="stat">
-          <dt class="stat__label mono">{s.label}</dt>
-          <dd class="stat__value" data-count={values[s.key]}>
-            {values[s.key]}
+          <dt class="stat__label">{s.label}</dt>
+          {/* Slate digits: every figure is a clipped 0–9 reel parked on its value by CSS (so no-JS
+              and reduced motion read correctly); statement.ts rolls it there once on enter.
+              Assistive tech gets the plain number. */}
+          <dd class="stat__value" data-slate>
+            <span class="sr-only">{values[s.key]}</span>
+            <span class="odo" dir="ltr" aria-hidden="true">
+              {String(values[s.key])
+                .split('')
+                .map((d) => (
+                  <span class="odo__col">
+                    <span class="odo__reel" style={`--d:${d}`} data-digit={d}>
+                      {reel.map((n) => (
+                        <span>{n}</span>
+                      ))}
+                    </span>
+                  </span>
+                ))}
+            </span>
           </dd>
         </div>
       ))
@@ -60,6 +77,8 @@ const values: Record<string, number> = {
 
   .statement__line.is-lead {
     color: var(--rec);
+    /* Optical margin: the opening cap's side bearing otherwise reads as an indent. */
+    margin-inline-start: -0.04em;
   }
 
   :root[dir='rtl'] .statement__text {
@@ -93,12 +112,42 @@ const values: Record<string, number> = {
     font-variant-numeric: tabular-nums;
   }
 
+  .odo {
+    display: inline-flex;
+  }
+
+  .odo__col {
+    display: block;
+    block-size: 0.85em;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .odo__reel {
+    display: flex;
+    flex-direction: column;
+    /* Ten cells tall, so one digit is 10% of the reel. */
+    transform: translateY(calc(var(--d) * -10%));
+    will-change: transform;
+  }
+
+  .odo__reel > span {
+    display: block;
+    block-size: 0.85em;
+    line-height: 0.85;
+    text-align: center;
+  }
+
   .stat__label {
+    font-size: var(--step--1);
+    font-weight: 500;
+    font-stretch: 125%;
+    letter-spacing: 0.01em;
+    text-transform: lowercase;
     color: var(--mute);
   }
 
   :root[dir='rtl'] .stat__label {
-    font-family: var(--font-text);
     letter-spacing: 0;
     font-size: 0.85rem;
   }

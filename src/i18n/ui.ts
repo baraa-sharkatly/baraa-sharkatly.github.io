@@ -30,6 +30,7 @@ export const ui = {
       tagline: 'Vertical films for brands that want to be watched — not scrolled past.',
       cue: 'Scroll to roll',
       reel: 'Showreel',
+      slate: 'Baraa Sharkatly · Reel',
       playReel: 'Play showreel',
       pauseReel: 'Pause showreel',
     },
@@ -167,6 +168,8 @@ export const ui = {
       tagline: 'أفلام عمودية لعلامات تريد أن تُشاهَد — لا أن يُمرَّر عنها.',
       cue: 'مرّر للتشغيل',
       reel: 'الشوريل',
+      // Latin on purpose: the slate is set in the mono face, like the OSD spec line.
+      slate: 'Baraa Sharkatly · Reel',
       playReel: 'تشغيل الشوريل',
       pauseReel: 'إيقاف الشوريل',
     },

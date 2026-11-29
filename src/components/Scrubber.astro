@@ -16,7 +16,7 @@ const t = ui[lang];
   <ol class="scrubber__marks">
     {
       t.shots.map((s, i) => (
-        <li class="scrubber__mark" style={`--pos:${(i / (t.shots.length - 1)) * 100}%`} data-scrubber-mark={s.id}>
+        <li class="scrubber__mark" style={`--pos:${(i / (t.shots.length - 1)) * 100}%;--i:${i}`} data-scrubber-mark={s.id}>
           <a href={`#${s.id}`}>
             <span class="scrubber__tick" aria-hidden="true" />
             <span class="scrubber__label mono">
@@ -41,9 +41,13 @@ const t = ui[lang];
     transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
   }
 
+  /* Hidden while the edit suite's timeline sits under it (hud.ts): two timelines stacked
+     on each other read as noise. visibility also takes its links out of the tab order. */
   .scrubber.is-hidden {
     opacity: 0;
     transform: translateY(1rem);
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out), visibility 0s 0.4s;
   }
 
   .scrubber__track {
@@ -53,6 +57,11 @@ const t = ui[lang];
     block-size: 1px;
     background: var(--line-strong);
     overflow: hidden;
+    transform-origin: left center;
+  }
+
+  :root[dir='rtl'] .scrubber__track {
+    transform-origin: right center;
   }
 
   .scrubber__fill {

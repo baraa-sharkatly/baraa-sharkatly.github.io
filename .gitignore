@@ -6,3 +6,4 @@ _source/
 *.log
 .claude/
 scripts/node_modules/
+.playwright-mcp/
