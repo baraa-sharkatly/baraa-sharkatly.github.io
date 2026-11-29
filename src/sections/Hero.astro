@@ -73,16 +73,15 @@ const rows = t.nameRows.map((row, r) => {
               <span class="hero__osd-tc" data-hero-tc>00:00:00:00</span>
               <span class="hero__osd-bottom">9:16 · 1080×1920</span>
             </div>
-            <button class="hero__sound" type="button" data-film="showreel" data-film-from="[data-hero-frame]" data-magnetic>
+            {/* Phones/tablets: a solid bar docked to the frame's bottom edge, clear of the faces. */}
+            <button class="hero__sound hero__sound--dock" type="button" data-film="showreel" data-film-from="[data-hero-frame]">
               <span class="hero__sound-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg></span>
-              <span class="hero__sound-text">
-                <span class="hero__sound-label">{t.hero.playSound}</span>
-                <span class="hero__sound-meta mono" aria-hidden="true">
-                  <span class="hero__eq"><i></i><i></i><i></i><i></i></span>
-                  {t.hero.soundOn} · <span dir="ltr">{reelLength}</span>
-                </span>
-                <span class="sr-only">— {t.hero.soundOn}, {reelLength}</span>
+              <span class="hero__sound-label">{t.hero.playSound}</span>
+              <span class="hero__sound-meta mono" aria-hidden="true">
+                <span class="hero__eq"><i></i><i></i><i></i><i></i></span>
+                <span class="hero__sound-on">{t.hero.soundOn} · </span><span dir="ltr">{reelLength}</span>
               </span>
+              <span class="sr-only">— {t.hero.soundOn}, {reelLength}</span>
             </button>
             <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" aria-label={t.hero.playReel} data-label-play={t.hero.playReel} data-label-pause={t.hero.pauseReel}>
               <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-play"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
@@ -119,6 +118,18 @@ const rows = t.nameRows.map((row, r) => {
     <div class="hero__meta" data-hero-fade>
       <p class="hero__role wipe" style="--n:0">{t.role}</p>
       <p class="hero__tagline wipe" style="--n:1">{t.hero.tagline}</p>
+      {/* Desktop: the hook lives in clean space beside the frame, never on top of the picture. */}
+      <div class="hero__cta wipe" style="--n:2">
+        <button class="hero__sound hero__sound--cta" type="button" data-film="showreel" data-film-from="[data-hero-frame]">
+          <span class="hero__sound-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg></span>
+          <span class="hero__sound-label">{t.hero.playSound}</span>
+          <span class="hero__sound-meta mono" aria-hidden="true">
+            <span class="hero__eq"><i></i><i></i><i></i><i></i></span>
+            <span class="hero__sound-on">{t.hero.soundOn} · </span><span dir="ltr">{reelLength}</span>
+          </span>
+          <span class="sr-only">— {t.hero.soundOn}, {reelLength}</span>
+        </button>
+      </div>
     </div>
 
     <a class="hero__cue mono" href="#statement" data-hero-fade>
@@ -327,33 +338,102 @@ const rows = t.nameRows.map((row, r) => {
     background: transparent;
   }
 
-  /* Dead centre of the frame: the one band the name's outline layer never crosses. */
   .hero__sound {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50%;
     display: inline-flex;
     align-items: center;
-    gap: 0.8rem;
-    padding: 0.5rem 1.2rem 0.5rem 0.5rem;
-    border-radius: 999px;
-    background: rgb(10 10 11 / 0.62);
-    border: 1px solid rgb(255 255 255 / 0.22);
+    gap: 0.75rem;
     color: #fff;
     white-space: nowrap;
     pointer-events: auto;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
     transition:
       background-color 0.35s var(--ease-out),
-      border-color 0.35s var(--ease-out);
+      border-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out);
   }
 
-  .hero__sound:hover,
-  .hero__sound:focus-visible {
+  /* Desktop CTA: solid, high contrast, in the empty top-right column. */
+  .hero__cta {
+    margin-block-start: 0.9rem;
+  }
+
+  .hero__sound--cta {
+    padding: 0.45rem 1.15rem 0.45rem 0.45rem;
+    border-radius: 999px;
+    background: var(--bone);
+    color: var(--ink);
+    box-shadow: 0 16px 40px -14px rgb(255 61 46 / 0.55);
+  }
+
+  .hero__sound--cta:hover,
+  .hero__sound--cta:focus-visible {
+    background: #fff;
+  }
+
+  .hero__sound--cta .hero__sound-meta {
+    color: rgb(10 10 11 / 0.7);
+  }
+
+  /* Phone/tablet dock: full-width bar on the frame's bottom edge, leaving room for the toggle. */
+  .hero__sound--dock {
+    position: absolute;
+    left: 12px;
+    right: calc(12px + 2.75rem + 8px);
+    bottom: 14px;
+    min-block-size: 2.75rem;
+    padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+    border-radius: 999px;
     background: var(--rec-fill);
-    border-color: var(--rec-fill);
+    box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.8);
+  }
+
+  .hero__sound--dock {
+    overflow: hidden;
+    gap: 0.5rem;
+    padding-inline-end: 0.7rem;
+  }
+
+  .hero__sound--dock .hero__sound-label {
+    font-size: 0.85rem;
+  }
+
+  .hero__sound--dock .hero__sound-meta {
+    gap: 0.3rem;
+  }
+
+  .hero__sound--dock .hero__sound-meta {
+    margin-inline-start: auto;
+    color: #fff;
+  }
+
+  /* No room for the words on a phone frame: bars + duration say it. */
+  .hero__sound--dock .hero__sound-on {
+    display: none;
+  }
+
+  .hero__sound--dock .hero__sound-icon {
+    background: #fff;
+    color: var(--rec-fill);
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+  }
+
+  .hero__sound--dock .hero__eq i {
+    background: #fff;
+  }
+
+  @media (min-width: 901px) {
+    .hero__sound--dock {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero__cta {
+      display: none;
+    }
+    .hero__osd-bottom {
+      visibility: hidden;
+    }
   }
 
   .hero__sound-icon {
@@ -378,26 +458,20 @@ const rows = t.nameRows.map((row, r) => {
     opacity: 0;
   }
 
-  .hero__sound:hover .hero__sound-icon {
-    background: #fff;
-    color: var(--rec-fill);
-  }
-
   .hero__sound-icon svg {
     inline-size: 1.05rem;
     translate: 1px 0;
-  }
-
-  .hero__sound-text {
-    display: grid;
-    gap: 0.15rem;
-    text-align: start;
   }
 
   .hero__sound-label {
     font-weight: 700;
     font-size: 0.95rem;
     line-height: 1.1;
+  }
+
+  .hero__sound--cta .hero__sound-meta,
+  .hero__sound--cta .hero__sound-label {
+    display: inline-flex;
   }
 
   .hero__sound-meta {
@@ -439,10 +513,6 @@ const rows = t.nameRows.map((row, r) => {
     animation-delay: -0.15s;
   }
 
-  .hero__sound:hover .hero__eq i {
-    background: #fff;
-  }
-
   @keyframes eq {
     from {
       transform: scaleY(0.25);
@@ -461,20 +531,6 @@ const rows = t.nameRows.map((row, r) => {
     100% {
       opacity: 0;
       transform: scale(1.6);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .hero__sound {
-      gap: 0.6rem;
-      padding: 0.4rem 0.95rem 0.4rem 0.4rem;
-    }
-    .hero__sound-icon {
-      inline-size: 2.2rem;
-      block-size: 2.2rem;
-    }
-    .hero__sound-label {
-      font-size: 0.85rem;
     }
   }
 
