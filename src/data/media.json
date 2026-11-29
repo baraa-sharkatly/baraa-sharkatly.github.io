@@ -1,0 +1,210 @@
+{
+  "clinic-final": {
+    "duration": 25.4,
+    "color": "#080808",
+    "bytes": {
+      "full": 3299287,
+      "preview": 211126
+    }
+  },
+  "clinic-ai-2": {
+    "duration": 35.2,
+    "color": "#f8f8f8",
+    "bytes": {
+      "full": 4878641,
+      "preview": 184410
+    }
+  },
+  "varx-emenu": {
+    "duration": 44.2,
+    "color": "#181818",
+    "bytes": {
+      "full": 9222128,
+      "preview": 356945
+    }
+  },
+  "varx-pos": {
+    "duration": 25.8,
+    "color": "#b8a898",
+    "bytes": {
+      "full": 5433427,
+      "preview": 342395
+    }
+  },
+  "salma-salem-ai-1": {
+    "duration": 42,
+    "color": "#a87858",
+    "bytes": {
+      "full": 7267585,
+      "preview": 314466
+    }
+  },
+  "salma-salem-ai-2": {
+    "duration": 23.6,
+    "color": "#b8d8d8",
+    "bytes": {
+      "full": 2568339,
+      "preview": 198985
+    }
+  },
+  "salma-salem-ai-3": {
+    "duration": 45.7,
+    "color": "#e8d8d8",
+    "bytes": {
+      "full": 7095236,
+      "preview": 196619
+    }
+  },
+  "salma-salem-11": {
+    "duration": 25.3,
+    "color": "#b8c8d8",
+    "bytes": {
+      "full": 5983131,
+      "preview": 180478
+    }
+  },
+  "salma-salem-12": {
+    "duration": 26.2,
+    "color": "#582818",
+    "bytes": {
+      "full": 4863201,
+      "preview": 203623
+    }
+  },
+  "salma-salem-16": {
+    "duration": 23.5,
+    "color": "#c8d8e8",
+    "bytes": {
+      "full": 8207819,
+      "preview": 421476
+    }
+  },
+  "salma-salem-17": {
+    "duration": 22.1,
+    "color": "#c8b8d8",
+    "bytes": {
+      "full": 7272327,
+      "preview": 387122
+    }
+  },
+  "salma-salem-18": {
+    "duration": 19.8,
+    "color": "#c8c8d8",
+    "bytes": {
+      "full": 6540918,
+      "preview": 345676
+    }
+  },
+  "gmc-r6": {
+    "duration": 25.2,
+    "color": "#989888",
+    "bytes": {
+      "full": 7424680,
+      "preview": 450258
+    }
+  },
+  "gmc-r3": {
+    "duration": 21.5,
+    "color": "#989898",
+    "bytes": {
+      "full": 4433169,
+      "preview": 219249
+    }
+  },
+  "gmc-r7": {
+    "duration": 24.1,
+    "color": "#a8c8d8",
+    "bytes": {
+      "full": 4482329,
+      "preview": 210701
+    }
+  },
+  "gmc-r5": {
+    "duration": 29.7,
+    "color": "#585858",
+    "bytes": {
+      "full": 8189076,
+      "preview": 356536
+    }
+  },
+  "gmc-r8": {
+    "duration": 29.3,
+    "color": "#d8b898",
+    "bytes": {
+      "full": 4790436,
+      "preview": 235358
+    }
+  },
+  "gmc-r1": {
+    "duration": 23.6,
+    "color": "#f8f8f8",
+    "bytes": {
+      "full": 7975996,
+      "preview": 448368
+    }
+  },
+  "gmc-r2": {
+    "duration": 22.2,
+    "color": "#f8f8f8",
+    "bytes": {
+      "full": 6725537,
+      "preview": 230317
+    }
+  },
+  "gmc-r4": {
+    "duration": 24.5,
+    "color": "#e8e8e8",
+    "bytes": {
+      "full": 6109367,
+      "preview": 279580
+    }
+  },
+  "thiqa-ad": {
+    "duration": 28.2,
+    "color": "#686868",
+    "bytes": {
+      "full": 7195004,
+      "preview": 330263
+    }
+  },
+  "thiqa-50": {
+    "duration": 28.7,
+    "color": "#98a8a8",
+    "bytes": {
+      "full": 6692787,
+      "preview": 268434
+    }
+  },
+  "thiqa-61": {
+    "duration": 25.8,
+    "color": "#182838",
+    "bytes": {
+      "full": 5209501,
+      "preview": 210505
+    }
+  },
+  "thiqa-62": {
+    "duration": 22.9,
+    "color": "#282838",
+    "bytes": {
+      "full": 5228895,
+      "preview": 227178
+    }
+  },
+  "thiqa-63": {
+    "duration": 19.4,
+    "color": "#282838",
+    "bytes": {
+      "full": 4777631,
+      "preview": 198250
+    }
+  },
+  "tata-ad": {
+    "duration": 31.8,
+    "color": "#080808",
+    "bytes": {
+      "full": 4663107,
+      "preview": 190368
+    }
+  }
+}

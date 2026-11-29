@@ -1,0 +1,406 @@
+{
+  "campaigns": [
+    {
+      "id": "clinic-code",
+      "client": {
+        "en": "Clinic Code",
+        "ar": "كلينك كود"
+      },
+      "sector": {
+        "en": "Healthcare app",
+        "ar": "تطبيق طبي"
+      },
+      "summary": {
+        "en": "Launch films for a clinic-booking app. AI-generated cinematic scenes cut together with animated product UI, so the story and the interface feel like one film.",
+        "ar": "أفلام إطلاق لتطبيق حجز عيادات. مشاهد سينمائية مولّدة بالذكاء الاصطناعي تتداخل مع واجهات التطبيق المتحركة، فتبدو القصة والواجهة فيلماً واحداً."
+      },
+      "disciplines": [
+        "ai",
+        "motion"
+      ],
+      "accent": "#1fb58f",
+      "videos": [
+        {
+          "id": "clinic-final",
+          "src": "ai/clinic-final.mp4",
+          "title": {
+            "en": "The 2 A.M. Search",
+            "ar": "بحث الساعة الثانية"
+          },
+          "posterAt": 1.5,
+          "previewAt": 0.6
+        },
+        {
+          "id": "clinic-ai-2",
+          "src": "ai/clinic-ai-2.mp4",
+          "title": {
+            "en": "Dr. Samer",
+            "ar": "الدكتور سامر"
+          },
+          "posterAt": 4,
+          "previewAt": 2
+        }
+      ]
+    },
+    {
+      "id": "varx",
+      "client": {
+        "en": "VARX",
+        "ar": "فاركس"
+      },
+      "sector": {
+        "en": "Restaurant & retail tech",
+        "ar": "تقنيات المطاعم والمتاجر"
+      },
+      "summary": {
+        "en": "Two AI-produced spots for VARX E-Menu and VARX POS: moody, film-graded scenes that sell software without ever showing a slide.",
+        "ar": "إعلانان منتَجان بالذكاء الاصطناعي لـ VARX E-Menu و VARX POS: مشاهد بتلوين سينمائي تبيع البرنامج دون أن تعرض شريحة واحدة."
+      },
+      "disciplines": [
+        "ai",
+        "motion"
+      ],
+      "accent": "#e3b341",
+      "videos": [
+        {
+          "id": "varx-emenu",
+          "src": "ai/varx-emenu.mp4",
+          "title": {
+            "en": "E-Menu",
+            "ar": "القائمة الإلكترونية"
+          },
+          "posterAt": 22.6,
+          "previewAt": 12.5
+        },
+        {
+          "id": "varx-pos",
+          "src": "ai/varx-pos.mp4",
+          "title": {
+            "en": "POS",
+            "ar": "نقطة البيع"
+          },
+          "posterAt": 6.2,
+          "previewAt": 1
+        }
+      ]
+    },
+    {
+      "id": "salma-salem",
+      "client": {
+        "en": "Learn with Salma & Salem",
+        "ar": "أتعلم مع سلمى وسالم"
+      },
+      "sector": {
+        "en": "Kindergarten curriculum",
+        "ar": "منهاج رياض أطفال"
+      },
+      "summary": {
+        "en": "A full content system for a kids' curriculum: 3D-styled AI characters that step out of the phone into real homes, plus a series of presenter-led reels with playful Arabic kinetic type.",
+        "ar": "منظومة محتوى كاملة لمنهاج أطفال: شخصيات بأسلوب ثلاثي الأبعاد مولّدة بالذكاء الاصطناعي تخرج من الشاشة إلى البيوت الحقيقية، وسلسلة ريلز بتقديم مباشر وكتابة عربية حركية مرحة."
+      },
+      "disciplines": [
+        "ai",
+        "motion",
+        "edit"
+      ],
+      "accent": "#ff8fb8",
+      "videos": [
+        {
+          "id": "salma-salem-ai-1",
+          "src": "ai/salma-salem-ai-1.mp4",
+          "title": {
+            "en": "Out of the Screen",
+            "ar": "خارج الشاشة"
+          },
+          "posterAt": 17.6,
+          "previewAt": 14
+        },
+        {
+          "id": "salma-salem-ai-2",
+          "src": "ai/salma-salem-ai-2.mp4",
+          "title": {
+            "en": "Dinner Table",
+            "ar": "على طاولة العشاء"
+          },
+          "posterAt": 7.4,
+          "previewAt": 6
+        },
+        {
+          "id": "salma-salem-ai-3",
+          "src": "ai/salma-salem-ai-3.mp4",
+          "title": {
+            "en": "Kitchen Helper",
+            "ar": "مساعد المطبخ"
+          },
+          "posterAt": 14.2,
+          "previewAt": 12
+        },
+        {
+          "id": "salma-salem-11",
+          "src": "reel/salma-salem-11.mp4",
+          "title": {
+            "en": "Left & Right",
+            "ar": "اليمين واليسار"
+          },
+          "posterAt": 10.6,
+          "previewAt": 6
+        },
+        {
+          "id": "salma-salem-12",
+          "src": "reel/salma-salem-12.mp4",
+          "title": {
+            "en": "In the Kitchen",
+            "ar": "في المطبخ"
+          },
+          "posterAt": 1.2,
+          "previewAt": 0.5
+        },
+        {
+          "id": "salma-salem-16",
+          "src": "reel/salma-salem-16.mp4",
+          "title": {
+            "en": "Simple Values",
+            "ar": "قيم ببساطة"
+          },
+          "posterAt": 7.4,
+          "previewAt": 6
+        },
+        {
+          "id": "salma-salem-17",
+          "src": "reel/salma-salem-17.mp4",
+          "title": {
+            "en": "How It Works",
+            "ar": "كيف يعمل"
+          },
+          "posterAt": 13.6,
+          "previewAt": 12
+        },
+        {
+          "id": "salma-salem-18",
+          "src": "reel/salma-salem-18.mp4",
+          "title": {
+            "en": "Focused & Precise",
+            "ar": "مركّز ودقيق"
+          },
+          "posterAt": 6.6,
+          "previewAt": 5
+        }
+      ]
+    },
+    {
+      "id": "gmc",
+      "client": {
+        "en": "GMC Paints & Coatings",
+        "ar": "GMC للدهانات"
+      },
+      "sector": {
+        "en": "Paint manufacturer",
+        "ar": "مصنع دهانات"
+      },
+      "summary": {
+        "en": "An eight-part campaign where Baraa is the face on camera as well as the editor: factory tours, a countdown wall makeover, a virtual-set explainer and AI-generated interiors woven into real footage.",
+        "ar": "حملة من ثمانية أجزاء يظهر فيها براء أمام الكاميرا ويتولى المونتاج أيضاً: جولات داخل المصنع، تحدي عدّ تنازلي لتجديد جدار، شرح على استوديو افتراضي، ومشاهد داخلية مولّدة بالذكاء الاصطناعي ممزوجة باللقطات الحقيقية."
+      },
+      "disciplines": [
+        "presenter",
+        "edit",
+        "motion"
+      ],
+      "accent": "#2f6fe4",
+      "videos": [
+        {
+          "id": "gmc-r6",
+          "src": "presenter/R-6.mp4",
+          "title": {
+            "en": "Since 1989",
+            "ar": "من 1989"
+          },
+          "posterAt": 8,
+          "previewAt": 6
+        },
+        {
+          "id": "gmc-r3",
+          "src": "presenter/R-3.mp4",
+          "title": {
+            "en": "24-Second Makeover",
+            "ar": "تجديد في 24 ثانية"
+          },
+          "posterAt": 9,
+          "previewAt": 4
+        },
+        {
+          "id": "gmc-r7",
+          "src": "presenter/R-7.mp4",
+          "title": {
+            "en": "Why Paint Peels",
+            "ar": "ليش الدهان بيتقشر"
+          },
+          "posterAt": 10.2,
+          "previewAt": 6
+        },
+        {
+          "id": "gmc-r5",
+          "src": "presenter/R-5.mp4",
+          "title": {
+            "en": "Inside the Factory",
+            "ar": "داخل المصنع"
+          },
+          "posterAt": 20.5,
+          "previewAt": 14
+        },
+        {
+          "id": "gmc-r8",
+          "src": "presenter/R-8.mp4",
+          "title": {
+            "en": "Not All Oil Paints",
+            "ar": "مو كل دهان زياتي"
+          },
+          "posterAt": 12,
+          "previewAt": 2
+        },
+        {
+          "id": "gmc-r1",
+          "src": "presenter/R-1.mp4",
+          "title": {
+            "en": "Generation to Generation",
+            "ar": "جيل ورا جيل"
+          },
+          "posterAt": 3,
+          "previewAt": 2
+        },
+        {
+          "id": "gmc-r2",
+          "src": "presenter/R-2.mp4",
+          "title": {
+            "en": "The Real Cost",
+            "ar": "الحساب الصح"
+          },
+          "posterAt": 4.8,
+          "previewAt": 12
+        },
+        {
+          "id": "gmc-r4",
+          "src": "presenter/R-4.mp4",
+          "title": {
+            "en": "If Your Wall Could Talk",
+            "ar": "لو حيط بيتك بيحكي"
+          },
+          "posterAt": 1,
+          "previewAt": 0.5
+        }
+      ]
+    },
+    {
+      "id": "thiqa",
+      "client": {
+        "en": "Al-Thiqa Metro Garage",
+        "ar": "الثقة ميترو"
+      },
+      "sector": {
+        "en": "Car inspection centre",
+        "ar": "مركز فحص سيارات"
+      },
+      "summary": {
+        "en": "A running series for a car-inspection centre: expert talking heads, workshop B-roll and punchy animated callouts that turn technical checks into 25-second stories.",
+        "ar": "سلسلة مستمرة لمركز فحص سيارات: خبير يتحدث للكاميرا، لقطات من الورشة، وعناوين متحركة سريعة تحوّل الفحوصات التقنية إلى قصص من 25 ثانية."
+      },
+      "disciplines": [
+        "edit",
+        "motion"
+      ],
+      "accent": "#e5322d",
+      "videos": [
+        {
+          "id": "thiqa-ad",
+          "src": "reel/thiqa-ad.mp4",
+          "title": {
+            "en": "Details Matter",
+            "ar": "لأن التفاصيل تصنع الفرق"
+          },
+          "posterAt": 15.5,
+          "previewAt": 13
+        },
+        {
+          "id": "thiqa-50",
+          "src": "reel/thiqa-50.mp4",
+          "title": {
+            "en": "Before You Buy",
+            "ar": "قبل ما تشتري"
+          },
+          "posterAt": 1,
+          "previewAt": 0.5
+        },
+        {
+          "id": "thiqa-61",
+          "src": "reel/thiqa-61.mp4",
+          "title": {
+            "en": "Diesel Injection",
+            "ar": "منظومة الحقن"
+          },
+          "posterAt": 10.5,
+          "previewAt": 8
+        },
+        {
+          "id": "thiqa-62",
+          "src": "reel/thiqa-62.mp4",
+          "title": {
+            "en": "Battery Check",
+            "ar": "فحص البطارية"
+          },
+          "posterAt": 1,
+          "previewAt": 0.5
+        },
+        {
+          "id": "thiqa-63",
+          "src": "reel/thiqa-63.mp4",
+          "title": {
+            "en": "Electrical Faults",
+            "ar": "أعطال الكهرباء"
+          },
+          "posterAt": 2.6,
+          "previewAt": 1
+        }
+      ]
+    },
+    {
+      "id": "tata",
+      "client": {
+        "en": "Tata Shoes",
+        "ar": "أحذية طاطا"
+      },
+      "sector": {
+        "en": "Footwear manufacturer",
+        "ar": "مصنع أحذية"
+      },
+      "summary": {
+        "en": "An exhibition teaser for a shoe maker: macro product shots, the booth on the show floor and a gold 3D monogram reveal to close.",
+        "ar": "إعلان تشويقي لمعرض مصنع أحذية: لقطات قريبة للمنتج، الجناح في أرض المعرض، وكشف ذهبي ثلاثي الأبعاد للشعار في الختام."
+      },
+      "disciplines": [
+        "motion",
+        "edit"
+      ],
+      "accent": "#d4a84a",
+      "videos": [
+        {
+          "id": "tata-ad",
+          "src": "ai/tata-ad.mp4",
+          "title": {
+            "en": "Gold Standard",
+            "ar": "معيار الذهب"
+          },
+          "posterAt": 24.5,
+          "previewAt": 20
+        }
+      ]
+    }
+  ],
+  "featured": [
+    "clinic-final",
+    "varx-emenu",
+    "salma-salem-ai-1",
+    "gmc-r6",
+    "tata-ad",
+    "thiqa-ad"
+  ]
+}
