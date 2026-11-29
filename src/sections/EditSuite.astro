@@ -148,6 +148,8 @@ const clipData = campaigns.flatMap((c) =>
     position: relative;
     z-index: 3;
     background: var(--ink);
+    /* RTL: the reel rows' negative margins otherwise leak scrollable overflow to the left. */
+    overflow-x: clip;
     padding-block: clamp(5rem, 12vh, 8rem);
   }
 
