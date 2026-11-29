@@ -1,0 +1,11 @@
+{
+  "name": "baraa-sharkatly-media",
+  "private": true,
+  "type": "module",
+  "description": "Local-only media tooling (ffmpeg, sharp). Not needed to build or deploy the site.",
+  "devDependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "sharp": "^0.35.6"
+  }
+}

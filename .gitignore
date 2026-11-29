@@ -5,3 +5,4 @@ _source/
 .DS_Store
 *.log
 .claude/
+scripts/node_modules/
