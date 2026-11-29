@@ -1,0 +1,554 @@
+---
+import Poster from '../components/Poster.astro';
+import { ui } from '../i18n/ui';
+import { campaigns, featured, mediaUrl, clock, timecode, type Discipline, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const filters: (Discipline | 'all')[] = ['all', 'ai', 'motion', 'edit', 'presenter'];
+const maxTrack = Math.max(...campaigns.map((c) => c.duration));
+const rulerMarks = Array.from({ length: Math.floor(maxTrack / 30) + 1 }, (_, i) => i * 30);
+const first = featured[0];
+const firstCampaign = campaigns.find((c) => c.id === first.campaignId)!;
+
+const clipData = campaigns.flatMap((c) =>
+  c.videos.map((v) => ({
+    id: v.id,
+    title: v.title[lang],
+    client: c.client[lang],
+    sector: c.sector[lang],
+    summary: c.summary[lang],
+    tags: c.disciplines.map((d) => t.disciplines[d]),
+    tc: timecode(v.duration),
+    preview: mediaUrl(v.id, 'preview.mp4'),
+  })),
+);
+---
+
+<section id="index" class="suite section" data-section="index" data-filter="all" aria-labelledby="suite-title">
+  <div class="section-head">
+    <h2 id="suite-title" class="section-title">{t.suite.title}</h2>
+    <span class="kicker mono">{t.shot} 04 — {t.shots[3].move}</span>
+  </div>
+
+  <div class="suite__bar">
+    <p class="suite__intro">{t.suite.intro}</p>
+    <div class="suite__filters" role="group" aria-label={lang === 'en' ? 'Filter by discipline' : 'تصفية حسب التخصص'}>
+      {
+        filters.map((f) => (
+          <button type="button" class="chip" data-filter-btn={f} aria-pressed={f === 'all' ? 'true' : 'false'}>
+            {f === 'all' ? t.suite.all : t.disciplines[f]}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Desktop: program monitor + timeline -->
+  <div class="suite__desk">
+    <div class="suite__monitor">
+      <span class="suite__monitor-label mono">{t.suite.monitor}</span>
+      <div class="frame suite__screen" data-monitor>
+        <Poster id={first.id} sizes="320px" class="suite__poster" />
+        <video data-monitor-video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <span class="corners" aria-hidden="true"></span>
+        <span class="suite__screen-tc mono" data-monitor-tc aria-hidden="true">{timecode(first.duration)}</span>
+      </div>
+    </div>
+
+    <div class="suite__meta" data-monitor-meta aria-live="polite">
+      <span class="mono suite__meta-client" data-m-client>{firstCampaign.client[lang]}</span>
+      <p class="suite__meta-title" data-m-title>{first.title[lang]}</p>
+      <p class="suite__meta-sector" data-m-sector>{firstCampaign.sector[lang]}</p>
+      <p class="suite__meta-summary" data-m-summary>{firstCampaign.summary[lang]}</p>
+      <button type="button" class="pill pill--rec suite__open" data-m-open data-film={first.id} data-magnetic>{t.suite.open}</button>
+    </div>
+
+    <div class="timeline" dir="ltr" data-timeline data-max={maxTrack}>
+      <div class="timeline__ruler mono" aria-hidden="true">
+        {rulerMarks.map((s) => <span style={`--x:${(s / maxTrack) * 100}%`}>{clock(s)}</span>)}
+      </div>
+      <ol class="timeline__tracks">
+        {
+          campaigns.map((c, ti) => (
+            <li class="track" data-track={c.id} data-disciplines={c.disciplines.join(' ')}>
+              <div class="track__label" dir={t.dir}>
+                <span class="mono track__no">V{ti + 1}</span>
+                <span class="track__name">{c.client[lang]}</span>
+              </div>
+              <ul class="track__lane">
+                {c.videos.map((v) => (
+                  <li style={`--w:${(v.duration / maxTrack) * 100}%`}>
+                    <button
+                      type="button"
+                      class="clip"
+                      data-clip={v.id}
+                      data-film={v.id}
+                      data-cursor-label={t.featured.watch}
+                      style={`--accent:${c.accent}`}
+                      data-poster={mediaUrl(v.id, 'poster-400.webp')}
+                      aria-label={`${v.title[lang]} — ${c.client[lang]}, ${clock(v.duration)}`}
+                    >
+                      <span class="clip__name" dir={t.dir}>
+                        {v.title[lang]}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="timeline__playhead" data-playhead aria-hidden="true"><span class="mono" data-playhead-tc>00:00</span></div>
+    </div>
+  </div>
+
+  <!-- Touch / narrow: reel rows -->
+  <div class="suite__rows">
+    {
+      campaigns.map((c) => (
+        <div class="row" data-row data-disciplines={c.disciplines.join(' ')}>
+          <div class="row__head">
+            <h3 class="row__client">{c.client[lang]}</h3>
+            <span class="mono row__meta">
+              {c.sector[lang]} · {c.videos.length} {t.suite.films}
+            </span>
+          </div>
+          <ul class="row__scroller">
+            {c.videos.map((v) => (
+              <li>
+                <button type="button" class="card" data-film={v.id}>
+                  <span class="frame card__frame" style={`background:${v.color}`}>
+                    <Poster id={v.id} sizes="44vw" />
+                    <span class="card__tc mono" aria-hidden="true">
+                      {clock(v.duration)}
+                    </span>
+                  </span>
+                  <span class="card__title">
+                    {v.title[lang]}
+                    <span class="sr-only"> — {c.client[lang]}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <script type="application/json" data-clip-data set:html={JSON.stringify(clipData)} />
+</section>
+
+<style>
+  .suite {
+    position: relative;
+    z-index: 3;
+    background: var(--ink);
+    padding-block: clamp(5rem, 12vh, 8rem);
+  }
+
+  .suite__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-block-end: clamp(1.5rem, 4vh, 2.5rem);
+  }
+
+  .suite__intro {
+    max-inline-size: 34rem;
+    color: var(--bone-2);
+  }
+
+  .suite__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    min-block-size: 2.5rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: var(--step--1);
+    color: var(--bone-2);
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .chip:hover {
+    border-color: var(--bone);
+    color: var(--bone);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--bone);
+    border-color: var(--bone);
+    color: var(--ink);
+  }
+
+  /* ── Desk (desktop) ── */
+  .suite__desk {
+    display: none;
+  }
+
+  .suite__monitor {
+    grid-area: monitor;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .suite__monitor-label {
+    color: var(--mute);
+  }
+
+  .suite__screen {
+    block-size: min(56vh, 34rem);
+  }
+
+  .suite__screen-tc {
+    position: absolute;
+    inset-block-end: 16px;
+    inset-inline-start: 18px;
+    z-index: 3;
+    color: #fff;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+    direction: ltr;
+  }
+
+  .suite__screen :global(picture) {
+    transition: opacity 0.25s;
+  }
+
+  .suite__meta {
+    grid-area: meta;
+    display: grid;
+    gap: 0.75rem;
+    max-inline-size: 40rem;
+    padding-block-end: 0.5rem;
+  }
+
+  .suite__meta-client {
+    color: var(--rec);
+  }
+
+  :root[dir='rtl'] .suite__meta-client {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    font-size: 0.85rem;
+  }
+
+  .suite__meta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.2rem + 3.4vw, 5rem);
+    font-weight: 800;
+    font-stretch: 66%;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  :root[dir='rtl'] .suite__meta-title {
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .suite__meta-sector {
+    color: var(--bone-2);
+    font-size: var(--step-1);
+  }
+
+  .suite__meta-summary {
+    color: var(--mute);
+    max-inline-size: 34rem;
+  }
+
+  .suite__open {
+    justify-self: start;
+    margin-block-start: 0.5rem;
+  }
+
+  /* timeline */
+  .timeline {
+    grid-area: timeline;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--ink-2);
+    padding: 0.75rem 0.75rem 0.9rem;
+    --label: 13rem;
+  }
+
+  .timeline__ruler {
+    position: relative;
+    block-size: 1.5rem;
+    margin-inline-start: var(--label);
+    color: var(--mute);
+    font-size: 0.6rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .timeline__ruler span {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: 0;
+    padding-inline-start: 4px;
+    border-inline-start: 1px solid var(--line-strong);
+    block-size: 100%;
+  }
+
+  .timeline__tracks {
+    display: grid;
+    gap: 4px;
+    padding-block-start: 6px;
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: var(--label) minmax(0, 1fr);
+    align-items: center;
+    transition: opacity 0.35s;
+  }
+
+  .track__label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-inline: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .track__no {
+    color: var(--mute);
+  }
+
+  .track__lane {
+    display: flex;
+    gap: 2px;
+    block-size: 3.25rem;
+    border-radius: 4px;
+    background: rgb(237 233 227 / 0.03);
+  }
+
+  .track__lane > li {
+    flex: 0 0 calc(var(--w) - 2px);
+    min-inline-size: 0;
+  }
+
+  .clip {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: 3px;
+    background-color: var(--ink-3);
+    background-image: var(--poster);
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.4);
+    transition:
+      transform 0.3s var(--ease-out),
+      opacity 0.3s,
+      filter 0.3s;
+  }
+
+  .clip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.1) 70%);
+  }
+
+  .clip::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 3px;
+    background: var(--accent);
+  }
+
+  .clip__name {
+    position: relative;
+    z-index: 1;
+    padding: 0 0.4rem 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .clip:hover,
+  .clip.is-active {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 2px var(--bone);
+  }
+
+  .clip.is-dim {
+    opacity: 0.18;
+    filter: grayscale(1);
+  }
+
+  .timeline__playhead {
+    position: absolute;
+    inset-block: 0.5rem 0.5rem;
+    left: 0;
+    inline-size: 1px;
+    background: var(--rec);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .timeline__playhead span {
+    position: absolute;
+    inset-block-start: -0.1rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.1rem 0.35rem;
+    background: var(--rec);
+    color: #fff;
+    font-size: 0.58rem;
+    border-radius: 2px;
+  }
+
+  .timeline:hover .timeline__playhead {
+    opacity: 1;
+  }
+
+  /* ── Rows (touch / narrow) ── */
+  .suite__rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .row {
+    min-inline-size: 0;
+  }
+
+  .row[hidden] {
+    display: none;
+  }
+
+  .row__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-block-end: 0.9rem;
+  }
+
+  .row__client {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  :root[dir='rtl'] .row__client {
+    text-transform: none;
+    font-weight: 700;
+  }
+
+  .row__meta {
+    color: var(--mute);
+  }
+
+  :root[dir='rtl'] .row__meta {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    font-size: 0.8rem;
+  }
+
+  .row__scroller {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-block-end: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .row__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .row__scroller > li {
+    flex: 0 0 clamp(9.5rem, 42vw, 15rem);
+    scroll-snap-align: start;
+  }
+
+  .card {
+    display: grid;
+    gap: 0.55rem;
+    inline-size: 100%;
+    text-align: start;
+  }
+
+  .card__frame {
+    display: block;
+  }
+
+  .card__tc {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline-end: 10px;
+    z-index: 2;
+    padding: 0.15rem 0.4rem;
+    background: rgb(10 10 11 / 0.65);
+    border-radius: 3px;
+    font-size: 0.62rem;
+    direction: ltr;
+  }
+
+  .card__title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .card[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 1024px) and (hover: hover) {
+    .suite__desk {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        'monitor meta'
+        'timeline timeline';
+      gap: 2rem 3rem;
+      align-items: end;
+    }
+    .suite__rows {
+      display: none;
+    }
+  }
+</style>

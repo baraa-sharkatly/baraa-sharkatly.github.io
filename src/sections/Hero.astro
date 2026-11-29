@@ -1,0 +1,374 @@
+---
+import { ui } from '../i18n/ui';
+import { mediaUrl, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<section id="top" class="hero" data-section="top" aria-labelledby="hero-title">
+  <div class="hero__stage" data-hero-stage>
+    <h1 id="hero-title" class="hero__name">
+      <span class="sr-only">{t.name} — {t.role}</span>
+      <span class="hero__row hero__row--a" aria-hidden="true" data-hero-row>{t.nameRows[0]}</span>
+      <span class="hero__row hero__row--b" aria-hidden="true" data-hero-row>{t.nameRows[1]}</span>
+    </h1>
+
+    <div class="hero__frame-wrap" data-hero-tilt>
+      <div class="hero__frame frame" data-hero-frame>
+        <picture>
+          <source type="image/avif" srcset={`${mediaUrl('showreel', 'poster-400.avif')} 400w, ${mediaUrl('showreel', 'poster-720.avif')} 720w`} sizes="(max-width: 640px) 60vw, 420px" />
+          <img
+            src={mediaUrl('showreel', 'poster-720.webp')}
+            srcset={`${mediaUrl('showreel', 'poster-400.webp')} 400w, ${mediaUrl('showreel', 'poster-720.webp')} 720w`}
+            sizes="(max-width: 640px) 60vw, 420px"
+            width="720"
+            height="1280"
+            alt=""
+            fetchpriority="high"
+            decoding="sync"
+          />
+        </picture>
+        <video
+          data-hero-video
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          aria-hidden="true"
+          tabindex="-1"
+          data-src={mediaUrl('showreel', 'reel.mp4')}></video>
+        <span class="corners" aria-hidden="true"></span>
+        <div class="hero__osd mono" aria-hidden="true">
+          <span class="hero__osd-top"><span class="rec-dot"></span> {t.hero.reel}</span>
+          <span class="hero__osd-tc" data-hero-tc>00:00:00:00</span>
+          <span class="hero__osd-bottom">9:16 · 1080×1920</span>
+        </div>
+        <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" aria-label={t.hero.playReel} data-label-play={t.hero.playReel} data-label-pause={t.hero.pauseReel}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-play"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero__meta" data-hero-fade>
+      <p class="hero__role">{t.role}</p>
+      <p class="hero__tagline">{t.hero.tagline}</p>
+    </div>
+
+
+    <a class="hero__cue mono" href="#statement" data-hero-fade>
+      <span>{t.hero.cue}</span>
+      <span class="hero__cue-line" aria-hidden="true"></span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+  }
+
+  .hero__stage {
+    position: relative;
+    block-size: 100svh;
+    min-block-size: 34rem;
+    overflow: clip;
+    display: grid;
+    place-items: center;
+    perspective: 1400px;
+  }
+
+  .hero__name {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.8;
+    letter-spacing: -0.035em;
+  }
+
+  .hero__row {
+    position: absolute;
+    display: block;
+    font-size: clamp(4.5rem, 17.5vw, 20rem);
+    font-stretch: 62%;
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  .hero__row--a {
+    inset-block-start: calc(var(--hud-h) + 4vh);
+    inset-inline-start: var(--gutter);
+  }
+
+  .hero__row--b {
+    inset-block-end: 10vh;
+    inset-inline-end: var(--gutter);
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--bone);
+  }
+
+  :root[dir='rtl'] .hero__name {
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.1;
+  }
+
+  :root[dir='rtl'] .hero__row {
+    font-size: clamp(4rem, 15vw, 16rem);
+  }
+
+  :root[dir='rtl'] .hero__row--a {
+    inset-block-start: calc(var(--hud-h) + 1vh);
+  }
+
+  :root[dir='rtl'] .hero__row--b {
+    inset-block-end: 6vh;
+  }
+
+  .hero__frame-wrap {
+    position: relative;
+    z-index: 2;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .hero__frame {
+    block-size: min(70svh, 46rem);
+    inline-size: auto;
+    border-radius: 10px;
+    box-shadow:
+      0 40px 120px -20px rgb(0 0 0 / 0.85),
+      0 0 0 1px rgb(237 233 227 / 0.08);
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  .hero__osd {
+    position: absolute;
+    inset: 22px;
+    z-index: 3;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    pointer-events: none;
+    color: #fff;
+    font-size: 0.62rem;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+    direction: ltr;
+  }
+
+  .hero__osd-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .hero__osd-tc {
+    justify-self: end;
+    align-self: start;
+    grid-row: 1;
+  }
+
+  .hero__osd-bottom {
+    grid-row: 3;
+    opacity: 0.8;
+  }
+
+  .hero__toggle {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline-end: 14px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    background: rgb(10 10 11 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    color: #fff;
+    backdrop-filter: blur(6px);
+    transition: background-color 0.3s;
+  }
+
+  .hero__toggle:hover {
+    background: var(--rec);
+  }
+
+  .hero__toggle svg {
+    inline-size: 1.1rem;
+  }
+
+  .hero__toggle .icon-pause,
+  .hero__toggle[aria-pressed='true'] .icon-play {
+    display: none;
+  }
+
+  .hero__toggle[aria-pressed='true'] .icon-pause {
+    display: block;
+  }
+
+  .hero__meta {
+    position: absolute;
+    inset-inline-end: var(--gutter);
+    inset-block-start: calc(var(--hud-h) + 6vh);
+    z-index: 3;
+    max-inline-size: 20rem;
+    display: grid;
+    gap: 0.6rem;
+    text-align: end;
+    justify-items: end;
+  }
+
+  .hero__role {
+    font-size: var(--step-1);
+    font-weight: 700;
+    font-stretch: 85%;
+    line-height: 1.15;
+  }
+
+  .hero__tagline {
+    color: var(--bone-2);
+    font-size: var(--step--1);
+    max-inline-size: 19rem;
+  }
+
+  .hero__cue {
+    position: absolute;
+    inset-block-end: 5.25rem;
+    inset-inline-start: var(--gutter);
+    z-index: 3;
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    color: var(--bone-2);
+    padding: 0.5rem 0;
+  }
+
+  .hero__cue-line {
+    inline-size: 1px;
+    block-size: 2.5rem;
+    background: linear-gradient(var(--rec), transparent);
+    transform-origin: top;
+    animation: cue 2.2s var(--ease-cut) infinite;
+  }
+
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+    }
+    45% {
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    55% {
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+    100% {
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero__meta {
+      inset-block-end: auto;
+      inset-block-start: calc(var(--hud-h) + 4vh + clamp(4.5rem, 17.5vw, 20rem) * 0.85);
+      max-inline-size: 15rem;
+    }
+    .hero__tagline {
+      display: none;
+    }
+    .hero__cue {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero__row {
+      font-size: 23vw;
+    }
+    :root[dir='rtl'] .hero__row {
+      font-size: 21vw;
+    }
+    .hero__row--b {
+      inset-block-end: 4.5rem;
+    }
+    .hero__frame {
+      block-size: min(56svh, 30rem);
+    }
+    .hero__meta {
+      inset-block-start: calc(var(--hud-h) + 3vh + 23vw * 0.82);
+      inset-inline-start: var(--gutter);
+    }
+    .hero__role {
+      font-size: 0.85rem;
+      max-inline-size: 9rem;
+    }
+    .hero__frame-wrap {
+      translate: 0 3vh;
+    }
+  }
+
+  /* Intro: the name settles from ultra-wide to condensed, the shutter opens. */
+  .hero__row {
+    animation: intro-stretch 1.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .hero__row--a {
+    transform-origin: left center;
+  }
+
+  .hero__row--b {
+    transform-origin: right center;
+    animation-delay: 0.08s;
+  }
+
+  :root[dir='rtl'] .hero__row--a {
+    transform-origin: right center;
+  }
+
+  :root[dir='rtl'] .hero__row--b {
+    transform-origin: left center;
+  }
+
+  /* Shutter: two blades part to reveal the frame. Transform-only, so the poster underneath
+     is painted full-size on the first frame and stays the LCP image. */
+  .hero__frame::before,
+  .hero__frame::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    z-index: 5;
+    block-size: 50.5%;
+    background: var(--ink);
+    pointer-events: none;
+    animation: intro-blade 1.15s cubic-bezier(0.77, 0, 0.18, 1) 0.15s both;
+  }
+
+  .hero__frame::before {
+    inset-block-start: 0;
+    transform-origin: top;
+  }
+
+  .hero__frame::after {
+    inset-block-end: 0;
+    transform-origin: bottom;
+  }
+
+  [data-hero-fade] {
+    animation: intro-fade 1s cubic-bezier(0.16, 1, 0.3, 1) 0.75s backwards;
+  }
+
+  .hero__cue {
+    animation-delay: 0.85s;
+  }
+</style>

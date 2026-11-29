@@ -1,0 +1,156 @@
+---
+import Poster from '../components/Poster.astro';
+import { ui } from '../i18n/ui';
+import { allVideos, mediaUrl, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const count = (key: string) => allVideos.filter((v) => v.disciplines.includes(key as never)).length;
+---
+
+<section id="craft" class="craft" data-section="craft" aria-labelledby="craft-title">
+  <div class="craft__head section">
+    <div class="section-head">
+      <h2 id="craft-title" class="section-title">{t.craft.title}</h2>
+      <span class="kicker mono">{t.shot} 05 — {t.shots[4].move}</span>
+    </div>
+  </div>
+
+  <div class="craft__viewport" data-pan>
+    <ol class="craft__track" data-pan-track>
+      {
+        t.craft.items.map((item, i) => (
+          <li class="panel" data-pan-panel>
+            <span class="panel__index mono" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="panel__name" data-pan-name>
+              {item.name}
+            </h3>
+            <div class="panel__body">
+              <p>{item.body}</p>
+              <a class="pill" href="#index" data-filter-link={item.key} data-magnetic>
+                {t.craft.seeWork} <span class="mono">({count(item.key)})</span>
+              </a>
+            </div>
+            <div class="frame panel__frame" data-pan-frame>
+              <Poster id={item.sample} sizes="(max-width: 900px) 40vw, 240px" />
+              <video data-preview muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src={mediaUrl(item.sample, 'preview.mp4')} />
+              <span class="corners" aria-hidden="true" />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .craft {
+    position: relative;
+    z-index: 3;
+    background: var(--ink);
+    padding-block-start: clamp(4rem, 10vh, 7rem);
+  }
+
+  .craft__track {
+    display: grid;
+    gap: clamp(3rem, 8vh, 5rem);
+    padding-inline: var(--gutter);
+    padding-block-end: clamp(4rem, 10vh, 7rem);
+  }
+
+  .panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'index frame'
+      'name frame'
+      'body frame';
+    gap: 1rem 1.5rem;
+    align-content: start;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .panel__index {
+    grid-area: index;
+    color: var(--rec);
+  }
+
+  .panel__name {
+    grid-area: name;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 1rem + 8vw, 11rem);
+    font-weight: 800;
+    font-stretch: 62%;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    transform-origin: left bottom;
+  }
+
+  :root[dir='rtl'] .panel__name {
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.2;
+    font-weight: 700;
+    font-size: clamp(2.2rem, 1rem + 6vw, 8rem);
+    transform-origin: right bottom;
+  }
+
+  .panel__body {
+    grid-area: body;
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    max-inline-size: 30rem;
+    color: var(--bone-2);
+  }
+
+  .panel__frame {
+    grid-area: frame;
+    inline-size: clamp(7.5rem, 28vw, 15rem);
+    align-self: end;
+  }
+
+  /* ── Pan (desktop) ── */
+  .craft.is-pan .craft__viewport {
+    block-size: 100svh;
+    overflow: clip;
+    display: flex;
+    align-items: center;
+  }
+
+  .craft.is-pan .craft__track {
+    display: flex;
+    gap: 0;
+    padding: 0;
+    block-size: 100%;
+    align-items: center;
+    will-change: transform;
+  }
+
+  .craft.is-pan .panel {
+    flex: 0 0 min(78vw, 72rem);
+    block-size: min(72svh, 46rem);
+    padding-inline: var(--gutter) 4vw;
+    padding-block-start: 1.5rem;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line);
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .craft.is-pan .panel__frame {
+    inline-size: auto;
+    block-size: min(46svh, 26rem);
+  }
+
+  .craft.is-pan .panel__name {
+    align-self: center;
+  }
+</style>

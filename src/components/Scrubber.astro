@@ -1,0 +1,181 @@
+---
+import { ui } from '../i18n/ui';
+import type { Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+
+<nav class="scrubber" aria-label={lang === 'en' ? 'Sections' : 'الأقسام'} data-scrubber>
+  <div class="scrubber__track" aria-hidden="true">
+    <span class="scrubber__fill" data-scrubber-fill></span>
+  </div>
+  <ol class="scrubber__marks">
+    {
+      t.shots.map((s, i) => (
+        <li class="scrubber__mark" style={`--pos:${(i / (t.shots.length - 1)) * 100}%`} data-scrubber-mark={s.id}>
+          <a href={`#${s.id}`}>
+            <span class="scrubber__tick" aria-hidden="true" />
+            <span class="scrubber__label mono">
+              <span class="scrubber__no">{String(i + 1).padStart(2, '0')}</span>
+              {s.label}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .scrubber {
+    position: fixed;
+    inset-inline: calc(var(--gutter) + 1.75rem);
+    inset-block-end: calc(1.25rem + env(safe-area-inset-bottom));
+    z-index: 100;
+    block-size: 2.75rem;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  }
+
+  .scrubber.is-hidden {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  .scrubber__track {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 1.35rem;
+    block-size: 1px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+
+  .scrubber__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--rec);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  :root[dir='rtl'] .scrubber__fill {
+    transform-origin: right center;
+  }
+
+  .scrubber__mark {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: var(--pos);
+    translate: -50% 0;
+  }
+
+  :root[dir='rtl'] .scrubber__mark {
+    translate: 50% 0;
+  }
+
+  .scrubber__mark a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    pointer-events: auto;
+  }
+
+  .scrubber__tick {
+    inline-size: 1px;
+    block-size: 0.7rem;
+    background: var(--bone-2);
+    transition: block-size 0.3s var(--ease-out), background-color 0.3s;
+  }
+
+  .scrubber__label {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 50%;
+    translate: -50% 0.35rem;
+    white-space: nowrap;
+    padding: 0.3rem 0.5rem;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    color: var(--bone);
+    opacity: 0;
+    transition: opacity 0.25s, translate 0.35s var(--ease-out);
+  }
+
+  :root[dir='rtl'] .scrubber__label {
+    translate: 50% 0.35rem;
+    letter-spacing: 0;
+  }
+
+  .scrubber__no {
+    color: var(--rec);
+    margin-inline-end: 0.4em;
+  }
+
+  .scrubber__mark a:hover .scrubber__label,
+  .scrubber__mark a:focus-visible .scrubber__label {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  :root[dir='rtl'] .scrubber__mark a:hover .scrubber__label,
+  :root[dir='rtl'] .scrubber__mark a:focus-visible .scrubber__label {
+    translate: 50% 0;
+  }
+
+  .scrubber__mark.is-active .scrubber__tick,
+  .scrubber__mark a:hover .scrubber__tick {
+    block-size: 1.15rem;
+    background: var(--rec);
+  }
+
+  .scrubber__mark:first-child {
+    translate: 0 0;
+  }
+  .scrubber__mark:first-child a {
+    justify-items: start;
+  }
+  .scrubber__mark:first-child .scrubber__label {
+    inset-inline-start: 0;
+    translate: 0 0.35rem;
+  }
+  .scrubber__mark:first-child a:hover .scrubber__label,
+  .scrubber__mark:first-child a:focus-visible .scrubber__label {
+    translate: 0 0;
+  }
+  .scrubber__mark:last-child {
+    translate: -100% 0;
+  }
+  :root[dir='rtl'] .scrubber__mark:last-child {
+    translate: 100% 0;
+  }
+  .scrubber__mark:last-child a {
+    justify-items: end;
+  }
+  .scrubber__mark:last-child .scrubber__label {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    translate: 0 0.35rem;
+  }
+  .scrubber__mark:last-child a:hover .scrubber__label,
+  .scrubber__mark:last-child a:focus-visible .scrubber__label {
+    translate: 0 0;
+  }
+
+  /* Phones: a progress line only — seven tap targets would be too cramped to hit. */
+  @media (max-width: 640px) {
+    .scrubber {
+      inset-inline: calc(var(--gutter) + 0.5rem);
+      inset-block-end: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+    .scrubber__marks {
+      display: none;
+    }
+  }
+</style>

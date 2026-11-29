@@ -1,0 +1,312 @@
+---
+import Poster from '../components/Poster.astro';
+import { ui } from '../i18n/ui';
+import { featured, mediaUrl, clock, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const total = String(featured.length).padStart(2, '0');
+const info = featured.map((v) => ({
+  id: v.id,
+  title: v.title[lang],
+  client: v.client[lang],
+  accent: v.accent,
+  tags: v.disciplines.map((d) => t.disciplines[d]),
+  duration: clock(v.duration),
+}));
+---
+
+<section id="work" class="featured" data-section="work" aria-labelledby="featured-title">
+  <div class="featured__head section">
+    <div class="section-head">
+      <h2 id="featured-title" class="section-title">{t.featured.title}</h2>
+      <span class="kicker mono">{t.shot} 03 — {t.shots[2].move}</span>
+    </div>
+  </div>
+
+  <div class="featured__stage" data-z-stage data-lazy-manual>
+    <ol class="featured__space" data-z-space>
+      {
+        featured.map((v, i) => (
+          <li class="z-item" data-z-item data-index={i}>
+            <button
+              type="button"
+              class="z-item__btn"
+              data-film={v.id}
+              data-cursor-label={t.featured.watch}
+              aria-label={`${t.featured.watch}: ${v.title[lang]} — ${v.client[lang]}`}
+            >
+              <span class="frame z-item__frame" style={`background:${v.color}`}>
+                <Poster id={v.id} sizes="(max-width: 640px) 70vw, 420px" />
+                <video data-preview muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src={mediaUrl(v.id, 'preview.mp4')} />
+                <span class="corners" aria-hidden="true" />
+              </span>
+            </button>
+            <div class="z-item__caption">
+              <span class="mono z-item__no">
+                {String(i + 1).padStart(2, '0')} / {total}
+              </span>
+              <h3 class="z-item__title">{v.title[lang]}</h3>
+              <p class="z-item__client">{v.client[lang]}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="featured__info" data-z-info aria-hidden="true">
+      <span class="featured__count mono"><span data-z-no>01</span> / {total} · <span data-z-dur>{info[0].duration}</span></span>
+      <p class="featured__title" data-z-title>{info[0].title}</p>
+      <p class="featured__client" data-z-client>{info[0].client}</p>
+      <ul class="featured__tags mono" data-z-tags>
+        {info[0].tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+      <button type="button" class="pill featured__watch" data-z-watch tabindex="-1" data-magnetic>
+        <span class="rec-dot" aria-hidden="true"></span>
+        {t.featured.watch}
+      </button>
+    </div>
+
+    <div class="featured__depth mono" aria-hidden="true">
+      <span>Z</span>
+      <span class="featured__depth-bar"><span data-z-progress></span></span>
+    </div>
+  </div>
+  <script type="application/json" data-z-data set:html={JSON.stringify(info)} />
+</section>
+
+<style>
+  .featured {
+    position: relative;
+    z-index: 3;
+    background: var(--ink);
+    padding-block-start: clamp(4rem, 10vh, 7rem);
+  }
+
+  /* ── Static layout (no JS / reduced motion) ── */
+  .featured__space {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 42vw), 1fr));
+    gap: clamp(1.25rem, 3vw, 2.5rem) var(--gutter);
+    padding-inline: var(--gutter);
+    padding-block-end: clamp(4rem, 10vh, 7rem);
+  }
+
+  .z-item__btn {
+    display: block;
+    inline-size: 100%;
+    border-radius: 6px;
+  }
+
+  .z-item__frame {
+    display: block;
+  }
+
+  .z-item__frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #000;
+    opacity: var(--dim, 0);
+    pointer-events: none;
+  }
+
+  .z-item__caption {
+    display: grid;
+    gap: 0.2rem;
+    padding-block-start: 0.85rem;
+  }
+
+  .z-item__no {
+    color: var(--rec);
+  }
+
+  .z-item__title {
+    font-size: var(--step-1);
+    font-weight: 700;
+    font-stretch: 85%;
+    line-height: 1.15;
+  }
+
+  .z-item__client {
+    color: var(--mute);
+    font-size: var(--step--1);
+  }
+
+  .featured__info,
+  .featured__depth {
+    display: none;
+  }
+
+  /* ── 3D tracking shot ── */
+  .featured.is-3d .featured__stage {
+    position: relative;
+    block-size: 100svh;
+    overflow: clip;
+    perspective: 900px;
+    perspective-origin: 50% 50%;
+  }
+
+  .featured.is-3d .featured__space {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    transform-style: preserve-3d;
+  }
+
+  .featured.is-3d .z-item {
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    block-size: min(64svh, 44rem);
+    aspect-ratio: 9 / 16;
+    margin-block-start: calc(min(64svh, 44rem) / -2);
+    margin-left: calc(min(64svh, 44rem) * 9 / 16 / -2);
+    will-change: transform, opacity;
+    visibility: hidden;
+  }
+
+  .featured.is-3d .z-item__btn,
+  .featured.is-3d .z-item__frame {
+    block-size: 100%;
+  }
+
+  .featured.is-3d .z-item__frame {
+    box-shadow: 0 50px 120px -30px rgb(0 0 0 / 0.9);
+  }
+
+  .featured.is-3d .z-item__caption {
+    display: none;
+  }
+
+  .featured.is-3d .featured__info {
+    position: absolute;
+    inset-block-end: 16vh;
+    z-index: 5;
+    display: grid;
+    gap: 0.6rem;
+    inline-size: min(30rem, 34vw);
+    transition: none;
+  }
+
+  .featured.is-3d .featured__info.on-left {
+    left: var(--gutter);
+  }
+
+  .featured.is-3d .featured__info.on-right {
+    right: var(--gutter);
+  }
+
+  .featured__count {
+    color: var(--bone-2);
+  }
+
+  .featured__count span:first-child {
+    color: var(--rec);
+  }
+
+  .featured__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1.2rem + 3.6vw, 5.5rem);
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  :root[dir='rtl'] .featured__title {
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .featured__client {
+    font-size: var(--step-1);
+    color: var(--bone-2);
+  }
+
+  .featured__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-block: 0.4rem 0.8rem;
+  }
+
+  .featured__tags :global(li) {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--bone-2);
+  }
+
+  :root[dir='rtl'] .featured__tags {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .featured__watch {
+    justify-self: start;
+  }
+
+  .featured.is-3d .featured__depth {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: calc(var(--gutter) + 0.25rem);
+    translate: 0 -50%;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    color: var(--mute);
+  }
+
+  .featured__depth-bar {
+    position: relative;
+    inline-size: 1px;
+    block-size: 30vh;
+    background: var(--line-strong);
+  }
+
+  .featured__depth-bar span {
+    position: absolute;
+    inset: 0;
+    background: var(--rec);
+    transform-origin: top;
+    transform: scaleY(0);
+  }
+
+  @media (max-width: 900px) {
+    .featured.is-3d .z-item {
+      block-size: min(54svh, 34rem);
+      margin-block-start: calc(min(54svh, 34rem) / -2 - 8svh);
+      margin-left: calc(min(54svh, 34rem) * 9 / 16 / -2);
+    }
+    .featured.is-3d .featured__info {
+      inset-block-end: 4.5rem;
+      inset-inline: var(--gutter);
+      left: var(--gutter) !important;
+      right: var(--gutter) !important;
+      inline-size: auto;
+      gap: 0.35rem;
+    }
+    .featured__title {
+      font-size: clamp(1.8rem, 8vw, 2.6rem);
+    }
+    .featured__tags {
+      display: none;
+    }
+    .featured__client {
+      font-size: var(--step-0);
+    }
+    .featured.is-3d .featured__depth {
+      display: none;
+    }
+  }
+</style>

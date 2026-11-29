@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../sections/Hero.astro';
+import Statement from '../sections/Statement.astro';
+import Featured from '../sections/Featured.astro';
+import EditSuite from '../sections/EditSuite.astro';
+import Craft from '../sections/Craft.astro';
+import About from '../sections/About.astro';
+import Contact from '../sections/Contact.astro';
+import Viewer from './Viewer.astro';
+import type { Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang}>
+  <Hero lang={lang} />
+  <Statement lang={lang} />
+  <Featured lang={lang} />
+  <EditSuite lang={lang} />
+  <Craft lang={lang} />
+  <About lang={lang} />
+  <Contact lang={lang} />
+  <Viewer lang={lang} slot="after" />
+</Base>

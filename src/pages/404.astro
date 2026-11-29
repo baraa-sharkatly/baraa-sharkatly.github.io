@@ -1,0 +1,46 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import { url } from '../lib/works';
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lost frame — Baraa Sharkatly</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="lost">
+      <p class="mono">Error 404 · Frame not found</p>
+      <h1>Cut.</h1>
+      <p>This shot didn’t make the final edit.</p>
+      <a class="pill pill--rec" href={url('/')}>Back to the reel</a>
+    </main>
+  </body>
+</html>
+
+<style>
+  .lost {
+    min-block-size: 100svh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
+    padding: 2rem;
+  }
+  h1 {
+    font-size: clamp(5rem, 22vw, 16rem);
+    font-weight: 800;
+    font-stretch: 62%;
+    line-height: 0.85;
+    text-transform: uppercase;
+  }
+  .mono {
+    color: var(--rec);
+  }
+</style>

@@ -1,0 +1,92 @@
+<div class="cursor" aria-hidden="true" data-cursor>
+  <span class="cursor__ring"><span class="cursor__label mono" data-cursor-label></span></span>
+  <span class="cursor__dot"></span>
+</div>
+
+<style>
+  .cursor {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(html.has-cursor) .cursor {
+      display: block;
+    }
+    :global(html.has-cursor),
+    :global(html.has-cursor a),
+    :global(html.has-cursor button),
+    :global(html.has-cursor [data-cursor-label]) {
+      cursor: none;
+    }
+    :global(html.has-cursor input[type='range']) {
+      cursor: pointer;
+    }
+  }
+
+  .cursor__ring,
+  .cursor__dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 300;
+    pointer-events: none;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  .cursor__dot {
+    inline-size: 6px;
+    block-size: 6px;
+    margin: -3px 0 0 -3px;
+    background: var(--rec);
+  }
+
+  .cursor__ring {
+    display: grid;
+    place-items: center;
+    inline-size: 38px;
+    block-size: 38px;
+    margin: -19px 0 0 -19px;
+    border: 1px solid rgb(237 233 227 / 0.55);
+    transition:
+      inline-size 0.35s var(--ease-out),
+      block-size 0.35s var(--ease-out),
+      margin 0.35s var(--ease-out),
+      background-color 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
+  }
+
+  .cursor__label {
+    opacity: 0;
+    color: var(--ink);
+    font-size: 0.62rem;
+    transition: opacity 0.2s;
+  }
+
+  .cursor.is-link .cursor__ring {
+    inline-size: 56px;
+    block-size: 56px;
+    margin: -28px 0 0 -28px;
+    border-color: var(--rec);
+  }
+
+  .cursor.is-label .cursor__ring {
+    inline-size: 84px;
+    block-size: 84px;
+    margin: -42px 0 0 -42px;
+    background: var(--bone);
+    border-color: var(--bone);
+  }
+
+  .cursor.is-label .cursor__label {
+    opacity: 1;
+  }
+
+  .cursor.is-label .cursor__dot {
+    opacity: 0;
+  }
+
+  .cursor.is-hidden {
+    opacity: 0;
+  }
+</style>

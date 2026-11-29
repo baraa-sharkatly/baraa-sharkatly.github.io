@@ -1,0 +1,160 @@
+---
+import { ui } from '../i18n/ui';
+import { url, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const p = (f: string) => url(`/media/baraa/${f}`);
+---
+
+<section id="about" class="about section" data-section="about" aria-labelledby="about-title">
+  <div class="section-head">
+    <h2 id="about-title" class="section-title">{t.about.title}</h2>
+    <span class="kicker mono">{t.shot} 06 — {t.shots[5].move}</span>
+  </div>
+
+  <div class="about__grid">
+    <figure class="about__figure" data-crane-photo>
+      <div class="frame about__frame">
+        <picture>
+          <source type="image/avif" srcset={`${p('portrait-320.avif')} 320w, ${p('portrait.avif')} 477w`} sizes="(max-width: 760px) 70vw, 380px" />
+          <img
+            src={p('portrait.webp')}
+            srcset={`${p('portrait-320.webp')} 320w, ${p('portrait.webp')} 477w`}
+            sizes="(max-width: 760px) 70vw, 380px"
+            width="477"
+            height="1080"
+            alt={t.about.photoAlt}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+        <span class="corners" aria-hidden="true"></span>
+        <span class="about__tag mono" aria-hidden="true"><span class="rec-dot"></span> {t.name}</span>
+      </div>
+    </figure>
+
+    <div class="about__text" data-crane-text>
+      <p class="about__lead">{t.about.body[0]}</p>
+      <p class="about__body">{t.about.body[1]}</p>
+      <dl class="about__facts">
+        {
+          t.about.facts.map((f) => (
+            <div>
+              <dt class="mono">{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    position: relative;
+    z-index: 3;
+    background: var(--ink);
+    padding-block: clamp(5rem, 12vh, 8rem);
+  }
+
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(14rem, 24rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .about__frame {
+    inline-size: 100%;
+  }
+
+  .about__frame img {
+    object-position: 50% 22%;
+  }
+
+  .about__tag {
+    position: absolute;
+    inset-block-end: 18px;
+    inset-inline-start: 20px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #fff;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  }
+
+  :root[dir='rtl'] .about__tag {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+  }
+
+  .about__text {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 46rem;
+    padding-block-start: clamp(0rem, 6vh, 4rem);
+  }
+
+  .about__lead {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    font-stretch: 88%;
+    line-height: 1.2;
+  }
+
+  :root[dir='rtl'] .about__lead {
+    line-height: 1.6;
+    font-weight: 500;
+  }
+
+  .about__body {
+    color: var(--bone-2);
+    max-inline-size: 38rem;
+  }
+
+  .about__facts {
+    display: grid;
+    gap: 0;
+    margin-block-start: 1rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .about__facts > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .about__facts dt {
+    color: var(--mute);
+    padding-block-start: 0.2rem;
+  }
+
+  :root[dir='rtl'] .about__facts dt {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 760px) {
+    .about__grid {
+      grid-template-columns: 1fr;
+    }
+    .about__figure {
+      inline-size: min(70vw, 20rem);
+    }
+    .about__facts > div {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>

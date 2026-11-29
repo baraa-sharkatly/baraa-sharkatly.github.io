@@ -1,0 +1,513 @@
+---
+import { ui } from '../i18n/ui';
+import { viewerPayload, url, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const payload = {
+  base: url('/media/'),
+  disciplines: t.disciplines,
+  labels: t.viewer,
+  campaigns: viewerPayload(lang),
+};
+---
+
+<dialog class="viewer" data-viewer aria-label={t.viewer.label}>
+  <div class="viewer__feed" data-viewer-feed data-lenis-prevent></div>
+
+  <aside class="viewer__info" data-viewer-info>
+    <span class="mono viewer__client" data-v-client></span>
+    <h2 class="viewer__title" data-v-title></h2>
+    <p class="viewer__sector" data-v-sector></p>
+    <p class="viewer__summary" data-v-summary></p>
+    <ul class="viewer__tags mono" data-v-tags></ul>
+  </aside>
+
+  <nav class="viewer__list" aria-label={lang === 'en' ? 'Films in this campaign' : 'أفلام هذه الحملة'}>
+    <span class="mono viewer__count" data-v-count></span>
+    <ol data-v-list></ol>
+  </nav>
+
+  <div class="viewer__controls" data-v-controls>
+    <button type="button" class="vbtn" data-v-prev aria-label={t.viewer.prev}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+    </button>
+    <button type="button" class="vbtn vbtn--play" data-v-play aria-label={t.viewer.pause}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"></path></svg>
+    </button>
+    <div class="viewer__seek" dir="ltr">
+      <input type="range" min="0" max="1000" value="0" step="1" data-v-seek aria-label={t.viewer.seek} />
+      <span class="viewer__progress" data-v-progress aria-hidden="true"></span>
+    </div>
+    <span class="mono viewer__tc" data-v-tc dir="ltr" aria-hidden="true">00:00 / 00:00</span>
+    <button type="button" class="vbtn" data-v-mute aria-pressed="false" aria-label={t.viewer.mute}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="i-sound"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"></path></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="i-muted"><path d="M4 9v6h4l5 4V5L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z" fill="currentColor"></path></svg>
+    </button>
+    <button type="button" class="vbtn" data-v-next aria-label={t.viewer.next}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+    </button>
+  </div>
+
+  <button type="button" class="viewer__close" data-v-close aria-label={t.viewer.close}>
+    <span class="mono">{t.viewer.close}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2"></path></svg>
+  </button>
+
+  <button type="button" class="viewer__sound-hint mono" data-v-hint hidden>{t.viewer.tapForSound}</button>
+
+  <script type="application/json" data-viewer-data set:html={JSON.stringify(payload)} />
+</dialog>
+
+<style>
+  .viewer {
+    --fh: min(88svh, 100vh);
+    --fw: min(calc(var(--fh) * 9 / 16), 100vw);
+    position: fixed;
+    inset: 0;
+    inline-size: 100vw;
+    block-size: 100svh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #060607;
+    color: var(--bone);
+    overflow: hidden;
+  }
+
+  .viewer::backdrop {
+    background: transparent;
+  }
+
+  .viewer:not([open]) {
+    display: none;
+  }
+
+  .viewer__feed {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .viewer__feed::-webkit-scrollbar {
+    display: none;
+  }
+
+  .viewer :global(.vslide) {
+    position: relative;
+    block-size: 100svh;
+    display: grid;
+    place-items: center;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .viewer :global(.vslide__frame) {
+    position: relative;
+    block-size: var(--fh);
+    inline-size: var(--fw);
+    overflow: hidden;
+    border-radius: 10px;
+    background: #000;
+  }
+
+  .viewer :global(.vslide__frame img),
+  .viewer :global(.vslide__frame video) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .viewer :global(.vslide__frame video) {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .viewer :global(.vslide__frame video.is-ready) {
+    opacity: 1;
+  }
+
+  .viewer :global(.vslide__state) {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.8rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .viewer :global(.vslide__state[hidden]) {
+    display: none;
+  }
+
+  .viewer :global(.vslide__state button) {
+    pointer-events: auto;
+  }
+
+  .viewer :global(.vslide__error) {
+    background: rgb(0 0 0 / 0.75);
+  }
+
+  .viewer :global(.vslide__spinner) {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    border: 2px solid rgb(255 255 255 / 0.2);
+    border-top-color: var(--rec);
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .viewer__info {
+    position: absolute;
+    inset-block-end: 8svh;
+    inset-inline-start: var(--gutter);
+    z-index: 3;
+    inline-size: min(24rem, calc((100vw - var(--fw)) / 2 - var(--gutter) * 2));
+    display: grid;
+    gap: 0.6rem;
+    pointer-events: none;
+  }
+
+  .viewer__client {
+    color: var(--rec);
+  }
+
+  :root[dir='rtl'] .viewer__client,
+  :root[dir='rtl'] .viewer__tags,
+  :root[dir='rtl'] .viewer__count {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+  }
+
+  .viewer__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 1rem + 2.4vw, 3.4rem);
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  :root[dir='rtl'] .viewer__title {
+    text-transform: none;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+
+  .viewer__sector {
+    color: var(--bone-2);
+  }
+
+  .viewer__summary {
+    color: var(--mute);
+    font-size: var(--step--1);
+  }
+
+  .viewer__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .viewer__tags :global(li) {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+
+  .viewer__list {
+    position: absolute;
+    inset-block: 6svh;
+    inset-inline-end: var(--gutter);
+    z-index: 3;
+    inline-size: min(17rem, calc((100vw - var(--fw)) / 2 - var(--gutter) * 2));
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-content: center;
+  }
+
+  .viewer__list ol {
+    display: grid;
+    gap: 0.35rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .viewer__count {
+    color: var(--mute);
+  }
+
+  .viewer__list :global(button) {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    inline-size: 100%;
+    padding: 0.35rem;
+    border-radius: 6px;
+    text-align: start;
+    font-size: 0.85rem;
+    color: var(--bone-2);
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  .viewer__list :global(button:hover),
+  .viewer__list :global(button[aria-current='true']) {
+    background: rgb(237 233 227 / 0.08);
+    color: var(--bone);
+  }
+
+  .viewer__list :global(button[aria-current='true']) {
+    box-shadow: inset 2px 0 0 var(--rec);
+  }
+
+  .viewer__list :global(img) {
+    inline-size: 2.6rem;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+
+  .viewer__list :global(.mono) {
+    display: block;
+    color: var(--mute);
+    font-size: 0.62rem;
+  }
+
+  .viewer__controls {
+    position: absolute;
+    inset-block-end: calc((100svh - var(--fh)) / 2 + 0.9rem);
+    left: 50%;
+    translate: -50% 0;
+    z-index: 4;
+    inline-size: calc(var(--fw) - 1.8rem);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    border-radius: 999px;
+    background: rgb(10 10 11 / 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .vbtn {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    flex: none;
+    border-radius: 50%;
+    color: #fff;
+    transition: background-color 0.25s;
+  }
+
+  .vbtn:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .vbtn svg {
+    inline-size: 1.25rem;
+  }
+
+  .vbtn--play .i-play,
+  .vbtn--play.is-paused .i-pause,
+  .vbtn .i-muted,
+  .vbtn[aria-pressed='true'] .i-sound {
+    display: none;
+  }
+
+  .vbtn--play.is-paused .i-play,
+  .vbtn[aria-pressed='true'] .i-muted {
+    display: block;
+  }
+
+  .viewer__seek {
+    position: relative;
+    flex: 1;
+    block-size: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .viewer__seek input {
+    position: relative;
+    z-index: 1;
+    inline-size: 100%;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    block-size: 100%;
+  }
+
+  .viewer__seek input::-webkit-slider-runnable-track {
+    block-size: 3px;
+    background: rgb(255 255 255 / 0.22);
+    border-radius: 2px;
+  }
+
+  .viewer__seek input::-moz-range-track {
+    block-size: 3px;
+    background: rgb(255 255 255 / 0.22);
+    border-radius: 2px;
+  }
+
+  .viewer__seek input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 12px;
+    block-size: 12px;
+    margin-block-start: -4.5px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .viewer__seek input::-moz-range-thumb {
+    inline-size: 12px;
+    block-size: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .viewer__progress {
+    position: absolute;
+    left: 0;
+    inset-block-start: 50%;
+    block-size: 3px;
+    margin-block-start: -1.5px;
+    inline-size: 100%;
+    background: var(--rec);
+    border-radius: 2px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .viewer__tc {
+    flex: none;
+    color: rgb(255 255 255 / 0.8);
+    font-size: 0.62rem;
+    padding-inline: 0.25rem;
+  }
+
+  .viewer__close {
+    position: absolute;
+    inset-block-start: calc(0.9rem + env(safe-area-inset-top));
+    inset-inline-end: calc(var(--gutter) + 0.25rem);
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.75rem;
+    padding: 0.4rem 0.6rem 0.4rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgb(10 10 11 / 0.55);
+    backdrop-filter: blur(8px);
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  .viewer__close:hover {
+    background: var(--bone);
+    color: var(--ink);
+  }
+
+  .viewer__close svg {
+    inline-size: 1.25rem;
+  }
+
+  :root[dir='rtl'] .viewer__close .mono {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+  }
+
+  .viewer__sound-hint {
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    z-index: 5;
+    padding: 0.8rem 1.2rem;
+    border-radius: 999px;
+    background: var(--rec);
+    color: #fff;
+  }
+
+  .viewer__sound-hint[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 1100px) {
+    .viewer {
+      --fh: 100svh;
+      --fw: 100vw;
+    }
+    .viewer :global(.vslide__frame) {
+      border-radius: 0;
+    }
+    .viewer__list {
+      display: none;
+    }
+    .viewer__info {
+      inset-inline: var(--gutter);
+      inset-block-end: calc(5.25rem + env(safe-area-inset-bottom));
+      inline-size: auto;
+      gap: 0.3rem;
+      padding-block-start: 4rem;
+      text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
+    }
+    .viewer__info::before {
+      content: '';
+      position: absolute;
+      inset: -2rem calc(var(--gutter) * -1) -6rem;
+      z-index: -1;
+      background: linear-gradient(to top, rgb(0 0 0 / 0.85), transparent);
+    }
+    .viewer__summary,
+    .viewer__tags,
+    .viewer__sector {
+      display: none;
+    }
+    .viewer__title {
+      font-size: clamp(1.5rem, 7vw, 2.2rem);
+    }
+    .viewer__controls {
+      inset-block-end: calc(0.9rem + env(safe-area-inset-bottom));
+      inline-size: calc(100vw - var(--gutter) * 2);
+    }
+    .viewer__close .mono {
+      display: none;
+    }
+    .viewer__close {
+      padding: 0.4rem;
+    }
+  }
+
+  @media (min-width: 1101px) and (max-width: 1400px) {
+    .viewer__summary {
+      display: none;
+    }
+  }
+</style>

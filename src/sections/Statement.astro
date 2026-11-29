@@ -1,0 +1,112 @@
+---
+import { ui } from '../i18n/ui';
+import { allVideos, campaigns, totalRuntime, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const values: Record<string, number> = {
+  films: allVideos.length,
+  brands: campaigns.length,
+  runtime: Math.round(totalRuntime / 60),
+};
+---
+
+<section id="statement" class="statement section" data-section="statement" aria-labelledby="statement-title">
+  <h2 id="statement-title" class="sr-only">{t.shots[1].label}</h2>
+  <p class="statement__text" data-rack>
+    {t.statement.lines.map((line, i) => <span class={`statement__line ${i === 0 ? 'is-lead' : ''}`}>{line}</span>)}
+  </p>
+
+  <dl class="statement__stats">
+    {
+      t.statement.stats.map((s) => (
+        <div class="stat">
+          <dt class="stat__label mono">{s.label}</dt>
+          <dd class="stat__value" data-count={values[s.key]}>
+            {values[s.key]}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .statement {
+    position: relative;
+    z-index: 3;
+    background: var(--ink);
+    padding-block: clamp(6rem, 18vh, 12rem) clamp(5rem, 14vh, 9rem);
+  }
+
+  .statement__text {
+    display: grid;
+    gap: 0.1em;
+    max-inline-size: 22ch;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.2rem + 4.2vw, 5.6rem);
+    font-weight: 700;
+    font-stretch: 78%;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .statement__line {
+    display: block;
+  }
+
+  .statement__line.is-lead {
+    color: var(--rec);
+  }
+
+  :root[dir='rtl'] .statement__text {
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    font-size: clamp(1.8rem, 1.1rem + 3.4vw, 4.4rem);
+  }
+
+  .statement__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
+    margin-block-start: clamp(4rem, 10vh, 7rem);
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 1.5rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.4rem;
+  }
+
+  .stat__value {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 2rem + 6vw, 8rem);
+    font-weight: 300;
+    font-stretch: 62%;
+    line-height: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat__label {
+    color: var(--mute);
+  }
+
+  :root[dir='rtl'] .stat__label {
+    font-family: var(--font-text);
+    letter-spacing: 0;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 640px) {
+    .statement__stats {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 2rem;
+    }
+  }
+</style>

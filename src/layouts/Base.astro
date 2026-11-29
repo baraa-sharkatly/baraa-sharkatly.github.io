@@ -1,0 +1,94 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/alexandria/wght.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '../styles/global.css';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import alexandriaArabic from '@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2?url';
+import Hud from '../components/Hud.astro';
+import Scrubber from '../components/Scrubber.astro';
+import Cursor from '../components/Cursor.astro';
+import { ui, contact } from '../i18n/ui';
+import { url, mediaUrl, totalRuntime, type Lang } from '../lib/works';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const site = Astro.site!;
+const enHref = new URL(url('/'), site).href;
+const arHref = new URL(url('/ar/'), site).href;
+const canonical = lang === 'en' ? enHref : arHref;
+const ogImage = new URL(url('/og.jpg'), site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Baraa Sharkatly',
+  alternateName: 'براء شرقطلي',
+  jobTitle: 'Motion Designer & AI Video Creator',
+  url: enHref,
+  image: new URL(url('/media/baraa/portrait.webp'), site).href,
+  sameAs: [contact.instagram],
+  knowsAbout: ['Motion design', 'AI video production', 'Video editing', 'Kinetic typography'],
+};
+---
+
+<!doctype html>
+<html lang={lang} dir={t.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{t.metaTitle}</title>
+    <meta name="description" content={t.metaDescription} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="ar" href={arHref} />
+    <link rel="alternate" hreflang="x-default" href={enHref} />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.metaTitle} />
+    <meta property="og:description" content={t.metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={t.locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href={lang === 'ar' ? alexandriaArabic : archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset={`${mediaUrl('showreel', 'poster-400.avif')} 400w, ${mediaUrl('showreel', 'poster-720.avif')} 720w`}
+      imagesizes="(max-width: 640px) 60vw, 420px"
+      fetchpriority="high"
+    />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body data-runtime={Math.round(totalRuntime)}>
+    <a class="skip-link" href="#work">{t.skip}</a>
+    <Hud lang={lang} />
+    <main id="main">
+      <slot />
+    </main>
+    <Scrubber lang={lang} />
+    <div class="viewport-frame" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <Cursor />
+    <slot name="after" />
+    <script>
+      import { boot } from '../scripts/main';
+      boot();
+    </script>
+  </body>
+</html>
